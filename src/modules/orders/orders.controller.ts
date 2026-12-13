@@ -14,8 +14,10 @@ import { cancelOrderByCustomer } from './order-status.service';
 import {
   createOrder,
   getOrderDetails,
+  getOrderHistorySummaries,
   retryOrderPayment,
   trackOrder,
+  trackOrdersByPhone,
 } from './orders.service';
 
 export const ordersRouter = Router();
@@ -60,8 +62,23 @@ const CreateOrderBodySchema = z
 
 const TrackOrderBodySchema = z
   .object({
-    orderCode: z.string().trim().min(5).max(32),
-    phone: z.string().trim().min(9).max(25),
+    orderCode: z.string().trim().min(5, 'Mã đơn hàng không hợp lệ.').max(32),
+    phone: z
+      .union([z.string().trim().min(9, 'Số điện thoại không hợp lệ.').max(25), z.literal('')])
+      .optional()
+      .transform((val) => (val === '' ? undefined : val)),
+  })
+  .strict();
+
+const TrackByPhoneBodySchema = z
+  .object({
+    phone: z.string().trim().min(9, 'Số điện thoại không hợp lệ.').max(25),
+  })
+  .strict();
+
+const HistorySummaryBodySchema = z
+  .object({
+    orderCodes: z.array(z.string().trim().min(5).max(32)).max(20),
   })
   .strict();
 
@@ -100,6 +117,27 @@ ordersRouter.post(
   async (req, res) => {
     const body = req.body as z.infer<typeof TrackOrderBodySchema>;
     const result = await trackOrder(prisma, body);
+    res.status(200).json(result);
+  },
+);
+
+ordersRouter.post(
+  '/track-by-phone',
+  trackOrderLimiter,
+  validateBody(TrackByPhoneBodySchema),
+  async (req, res) => {
+    const body = req.body as z.infer<typeof TrackByPhoneBodySchema>;
+    const result = await trackOrdersByPhone(prisma, body);
+    res.status(200).json(result);
+  },
+);
+
+ordersRouter.post(
+  '/history-summary',
+  validateBody(HistorySummaryBodySchema),
+  async (req, res) => {
+    const body = req.body as z.infer<typeof HistorySummaryBodySchema>;
+    const result = await getOrderHistorySummaries(prisma, body);
     res.status(200).json(result);
   },
 );

@@ -663,10 +663,136 @@ export async function retryOrderPayment(
   });
 }
 
+const TRACK_ORDER_SELECT = {
+  id: true,
+  orderCode: true,
+  customerName: true,
+  customerPhoneNormalized: true,
+  province: true,
+  orderStatus: true,
+  paymentStatus: true,
+  paymentMethod: true,
+  totalAmount: true,
+  createdAt: true,
+  _count: {
+    select: { items: true },
+  },
+  items: {
+    select: { productNameSnapshot: true },
+    orderBy: { id: 'asc' as const },
+    take: 1,
+  },
+} satisfies Prisma.OrderSelect;
+
+type TrackOrderRow = Prisma.OrderGetPayload<{ select: typeof TRACK_ORDER_SELECT }>;
+
+function toMaskedOrderSummary(row: TrackOrderRow) {
+  return {
+    orderCode: row.orderCode,
+    customerNameMasked: maskCustomerName(row.customerName),
+    phoneMasked: maskPhone(row.customerPhoneNormalized),
+    addressMasked: maskAddress(row.province),
+    orderStatus: row.orderStatus,
+    paymentStatus: row.paymentStatus,
+    paymentMethod: row.paymentMethod,
+    totalAmount: row.totalAmount,
+    createdAt: row.createdAt.toISOString(),
+    itemCount: row._count.items,
+    firstItemName: row.items[0]?.productNameSnapshot ?? null,
+  };
+}
+
 export async function trackOrder(
   prisma: PrismaClient,
   params: {
     orderCode: string;
+    phone?: string;
+  },
+) {
+  const rawPhone = params.phone?.trim();
+  let normalizedPhone: string | undefined;
+  if (rawPhone) {
+    const parsed = tryNormalizeVietnamesePhone(rawPhone);
+    if (!parsed) {
+      throw new AppError(
+        400,
+        'VALIDATION_ERROR',
+        'Số điện thoại tra cứu không đúng định dạng Việt Nam.',
+      );
+    }
+    normalizedPhone = parsed;
+  }
+
+  const normalizedCode = params.orderCode.trim().toUpperCase();
+
+  return prisma.$transaction(async (tx) => {
+    const dbNow = await getDbNow(tx);
+
+    const order = await tx.order.findFirst({
+      where: normalizedPhone
+        ? {
+            orderCode: normalizedCode,
+            customerPhoneNormalized: normalizedPhone,
+          }
+        : {
+            orderCode: normalizedCode,
+          },
+      select: { id: true },
+    });
+
+    if (!order) {
+      throw new AppError(
+        404,
+        'ORDER_TRACK_NOT_FOUND',
+        normalizedPhone
+          ? 'Không tìm thấy đơn hàng khớp với mã đơn và số điện thoại đã nhập.'
+          : 'Không tìm thấy đơn hàng khớp với mã đơn đã nhập.',
+      );
+    }
+
+    await lazyExpireOrderAttempts(tx, order.id, dbNow);
+
+    // Only issue an access token when phone ownership is verified (BR-ORDER-09)
+    if (normalizedPhone) {
+      const freshToken = generateOrderAccessToken();
+      const tokenExpiresAt = new Date(
+        dbNow.getTime() + SITE_CONFIG.payment.orderTokenTtlHours * 60 * 60 * 1000,
+      );
+
+      const updated = await tx.order.update({
+        where: { id: order.id },
+        data: {
+          accessTokenHash: freshToken.tokenHash,
+          accessTokenExpiresAt: tokenExpiresAt,
+        },
+        select: TRACK_ORDER_SELECT,
+      });
+
+      return {
+        orderSummary: toMaskedOrderSummary(updated),
+        orderAccessToken: freshToken.rawToken,
+        tokenExpiresAt: tokenExpiresAt.toISOString(),
+        requiresPhoneVerification: false,
+      };
+    }
+
+    const summaryRow = await tx.order.findUniqueOrThrow({
+      where: { id: order.id },
+      select: TRACK_ORDER_SELECT,
+    });
+
+    return {
+      orderSummary: toMaskedOrderSummary(summaryRow),
+      orderAccessToken: null,
+      tokenExpiresAt: null,
+      requiresPhoneVerification: true,
+    };
+  });
+}
+
+export async function trackOrdersByPhone(
+  prisma: PrismaClient,
+  params: {
     phone: string;
   },
 ) {
@@ -682,61 +808,109 @@ export async function trackOrder(
   return prisma.$transaction(async (tx) => {
     const dbNow = await getDbNow(tx);
 
-    const order = await tx.order.findFirst({
+    const pendingOrders = await tx.order.findMany({
       where: {
-        orderCode: params.orderCode.trim().toUpperCase(),
         customerPhoneNormalized: normalizedPhone,
+        orderStatus: 'PENDING_PAYMENT',
+        paymentStatus: 'PENDING',
       },
+      select: { id: true },
+      orderBy: { createdAt: 'desc' },
+      take: 20,
     });
 
-    if (!order) {
+    for (const pending of pendingOrders) {
+      await lazyExpireOrderAttempts(tx, pending.id, dbNow);
+    }
+
+    const rows = await tx.order.findMany({
+      where: { customerPhoneNormalized: normalizedPhone },
+      orderBy: { createdAt: 'desc' },
+      take: 20,
+      select: TRACK_ORDER_SELECT,
+    });
+
+    if (rows.length === 0) {
       throw new AppError(
         404,
         'ORDER_TRACK_NOT_FOUND',
-        'Không tìm thấy đơn hàng khớp với mã đơn và số điện thoại đã nhập.',
+        'Không tìm thấy đơn hàng nào khớp với số điện thoại đã nhập.',
       );
     }
 
-    await lazyExpireOrderAttempts(tx, order.id, dbNow);
+    return {
+      items: rows.map(toMaskedOrderSummary),
+      total: rows.length,
+    };
+  });
+}
 
-    const freshToken = generateOrderAccessToken();
-    const tokenExpiresAt = new Date(
-      dbNow.getTime() + SITE_CONFIG.payment.orderTokenTtlHours * 60 * 60 * 1000,
-    );
+export async function getOrderHistorySummaries(
+  prisma: PrismaClient,
+  params: {
+    orderCodes: string[];
+  },
+) {
+  const normalizedCodes = Array.from(
+    new Set(
+      params.orderCodes
+        .map((c) => c.trim().toUpperCase())
+        .filter((c) => c.length >= 5 && c.length <= 32),
+    ),
+  ).slice(0, 20);
 
-    const updated = await tx.order.update({
-      where: { id: order.id },
-      data: {
-        accessTokenHash: freshToken.tokenHash,
-        accessTokenExpiresAt: tokenExpiresAt,
+  if (normalizedCodes.length === 0) {
+    return { items: [] };
+  }
+
+  return prisma.$transaction(async (tx) => {
+    const dbNow = await getDbNow(tx);
+
+    const pendingOrders = await tx.order.findMany({
+      where: {
+        orderCode: { in: normalizedCodes },
+        orderStatus: 'PENDING_PAYMENT',
+        paymentStatus: 'PENDING',
       },
+      select: { id: true },
+    });
+
+    for (const pending of pendingOrders) {
+      await lazyExpireOrderAttempts(tx, pending.id, dbNow);
+    }
+
+    const rows = await tx.order.findMany({
+      where: { orderCode: { in: normalizedCodes } },
+      orderBy: { createdAt: 'desc' },
       select: {
         orderCode: true,
-        customerName: true,
-        customerPhoneNormalized: true,
-        province: true,
         orderStatus: true,
         paymentStatus: true,
         paymentMethod: true,
         totalAmount: true,
         createdAt: true,
+        _count: {
+          select: { items: true },
+        },
+        items: {
+          select: { productNameSnapshot: true },
+          orderBy: { id: 'asc' },
+          take: 1,
+        },
       },
     });
 
     return {
-      orderSummary: {
-        orderCode: updated.orderCode,
-        customerNameMasked: maskCustomerName(updated.customerName),
-        phoneMasked: maskPhone(updated.customerPhoneNormalized),
-        addressMasked: maskAddress(updated.province),
-        orderStatus: updated.orderStatus,
-        paymentStatus: updated.paymentStatus,
-        paymentMethod: updated.paymentMethod,
-        totalAmount: updated.totalAmount,
-        createdAt: updated.createdAt.toISOString(),
-      },
-      orderAccessToken: freshToken.rawToken,
-      tokenExpiresAt: tokenExpiresAt.toISOString(),
+      items: rows.map((row) => ({
+        orderCode: row.orderCode,
+        orderStatus: row.orderStatus,
+        paymentStatus: row.paymentStatus,
+        paymentMethod: row.paymentMethod,
+        totalAmount: row.totalAmount,
+        createdAt: row.createdAt.toISOString(),
+        itemCount: row._count.items,
+        firstItemName: row.items[0]?.productNameSnapshot ?? null,
+      })),
     };
   });
 }

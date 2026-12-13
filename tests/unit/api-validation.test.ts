@@ -101,4 +101,26 @@ describe('API middleware, security headers & input validation contracts', () => 
     expect(resPriceRange.status).toBe(400);
     expect(resPriceRange.body.error.code).toBe('VALIDATION_ERROR');
   });
+
+  it('validates /api/orders/track-by-phone and /api/orders/history-summary inputs', async () => {
+    const resInvalidPhone = await request(app)
+      .post('/api/orders/track-by-phone')
+      .send({ phone: '123' });
+    expect(resInvalidPhone.status).toBe(400);
+    expect(resInvalidPhone.body.error.code).toBe('VALIDATION_ERROR');
+
+    const resTooManyCodes = await request(app)
+      .post('/api/orders/history-summary')
+      .send({
+        orderCodes: Array.from({ length: 21 }, (_, idx) => `LMN-20261213-0000${String(idx).padStart(2, '0')}`),
+      });
+    expect(resTooManyCodes.status).toBe(400);
+    expect(resTooManyCodes.body.error.code).toBe('VALIDATION_ERROR');
+
+    const resTrackShortCode = await request(app)
+      .post('/api/orders/track')
+      .send({ orderCode: '123' });
+    expect(resTrackShortCode.status).toBe(400);
+    expect(resTrackShortCode.body.error.code).toBe('VALIDATION_ERROR');
+  });
 });
