@@ -58,7 +58,7 @@ const CATEGORIES: CategorySeed[] = [
     slug: 'son-moi',
     name: 'Son môi',
     description:
-      'Bộ sưu tập son kem lì, son tint nhung mịn và son dưỡng có màu tôn da châu Á [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP].',
+      'Bộ sưu tập son kem lì, son tint nhung mịn và son dưỡng có màu tôn da châu Á.',
     imageUrl: '/images/categories/cat-lips.png',
     sortOrder: 1,
   },
@@ -66,7 +66,7 @@ const CATEGORIES: CategorySeed[] = [
     slug: 'trang-diem-mat',
     name: 'Trang điểm mặt',
     description:
-      'Phấn nước cushion mỏng nhẹ, má hồng kem đào và phấn phủ kiềm dầu tự nhiên cho lớp nền hằng ngày [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP].',
+      'Phấn nước cushion mỏng nhẹ, má hồng kem đào và phấn phủ kiềm dầu tự nhiên cho lớp nền hằng ngày.',
     imageUrl: '/images/categories/cat-face.png',
     sortOrder: 2,
   },
@@ -74,7 +74,7 @@ const CATEGORIES: CategorySeed[] = [
     slug: 'trang-diem-mat-eye',
     name: 'Trang điểm mắt',
     description:
-      'Bảng phấn mắt 4 ô, chì kẻ mày, eyeliner siêu mảnh và mascara chuốt mi cong giữ nếp lâu trôi [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP].',
+      'Bảng phấn mắt 4 ô, chì kẻ mày, eyeliner siêu mảnh và mascara chuốt mi cong giữ nếp lâu trôi.',
     imageUrl: '/images/categories/cat-eyes.png',
     sortOrder: 3,
   },
@@ -88,9 +88,9 @@ const PRODUCTS: ProductSeed[] = [
     sku: 'LMN-LIP-001',
     name: 'Son Kem Lì Peach Butter Matte Lip Cream',
     shortDescription:
-      'Chất son kem lì mịn như bơ, che phủ rãnh môi tự nhiên và bền màu nhiều giờ [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP].',
+      'Chất son kem lì mịn như bơ, che phủ rãnh môi tự nhiên và bền màu nhiều giờ.',
     description:
-      'Son Kem Lì Peach Butter Matte Lip Cream mang đến hiệu ứng lì mềm mại không gây khô căng. Công thức giàu dầu hạt Jojoba và Vitamin E giúp đôi môi giữ được độ ẩm mịn suốt ngày dài. [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP]',
+      'Son Kem Lì Peach Butter Matte Lip Cream mang đến hiệu ứng lì mềm mại không gây khô căng. Công thức giàu dầu hạt Jojoba và Vitamin E giúp đôi môi giữ được độ ẩm mịn suốt ngày dài.',
     thumbnailUrl: '/images/products/lip-cream-matte.png',
     price: 299000,
     compareAtPrice: 350000,
@@ -138,9 +138,9 @@ const PRODUCTS: ProductSeed[] = [
     sku: 'LMN-LIP-002',
     name: 'Son Tint Nhung Velvet Glow Tint',
     shortDescription:
-      'Kết cấu tint nhung nhẹ tênh với lớp stain giữ màu tươi tắn suốt cả ngày [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP].',
+      'Kết cấu tint nhung nhẹ tênh với lớp stain giữ màu tươi tắn suốt cả ngày.',
     description:
-      'Velvet Glow Tint kết hợp độ bám màu của son tint và độ mềm mượt của son nhung, giúp gương mặt bừng sáng chỉ với một lớp mỏng nhẹ. [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP]',
+      'Velvet Glow Tint kết hợp độ bám màu của son tint và độ mềm mượt của son nhung, giúp gương mặt bừng sáng chỉ với một lớp mỏng nhẹ.',
     thumbnailUrl: '/images/products/lip-velvet-tint.png',
     price: 269000,
     compareAtPrice: 320000,
@@ -188,9 +188,9 @@ const PRODUCTS: ProductSeed[] = [
     sku: 'LMN-LIP-003',
     name: 'Son Dưỡng Có Màu Honey Peach Lip Balm',
     shortDescription:
-      'Son dưỡng tan chảy trên môi với sắc hồng cam nhẹ nhàng và hương đào ngọt dịu [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP].',
+      'Son dưỡng tan chảy trên môi với sắc hồng cam nhẹ nhàng và hương đào ngọt dịu.',
     description:
-      'Sản phẩm 2 trong 1 vừa dưỡng ẩm chuyên sâu nhờ bơ hạt mỡ và sáp ong, vừa mang lại sắc môi tươi tắn tự nhiên cho những ngày trang điểm tối giản. [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP]',
+      'Sản phẩm 2 trong 1 vừa dưỡng ẩm chuyên sâu nhờ bơ hạt mỡ và sáp ong, vừa mang lại sắc môi tươi tắn tự nhiên cho những ngày trang điểm tối giản.',
     thumbnailUrl: '/images/products/lip-balm-tinted.png',
     price: 219000,
     compareAtPrice: 250000,
@@ -230,9 +230,9 @@ const PRODUCTS: ProductSeed[] = [
     sku: 'LMN-LIP-004',
     name: 'Son Bóng Căng Mọng Butter Dew Lip Gloss',
     shortDescription:
-      'Hiệu ứng môi căng bóng như phủ mật ong, không bết dính và có ánh nhũ mịn [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP].',
+      'Hiệu ứng môi căng bóng như phủ mật ong, không bết dính và có ánh nhũ mịn.',
     description:
-      'Butter Dew Lip Gloss tạo lớp màng bóng trong trẻo giúp đôi môi trông đầy đặn hơn. Có thể dùng riêng hoặc phủ lên trên son kem lì để biến hóa phong cách. [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP]',
+      'Butter Dew Lip Gloss tạo lớp màng bóng trong trẻo giúp đôi môi trông đầy đặn hơn. Có thể dùng riêng hoặc phủ lên trên son kem lì để biến hóa phong cách.',
     thumbnailUrl: '/images/products/lip-gloss-plump.png',
     price: 249000,
     compareAtPrice: null,
@@ -255,9 +255,9 @@ const PRODUCTS: ProductSeed[] = [
     sku: 'LMN-LIP-005',
     name: 'Son Bút Chì Viền Môi Blur Lip Crayon',
     shortDescription:
-      'Đầu chì mềm mịn giúp định hình viền môi đầy đặn và tán mờ chuẩn phong cách Hàn [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP].',
+      'Đầu chì mềm mịn giúp định hình viền môi đầy đặn và tán mờ chuẩn phong cách Hàn.',
     description:
-      'Blur Lip Crayon có đầu bút vừa vặn giúp vẽ viền môi sắc nét hoặc tán toàn môi nhanh chóng trong 10 giây. [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP]',
+      'Blur Lip Crayon có đầu bút vừa vặn giúp vẽ viền môi sắc nét hoặc tán toàn môi nhanh chóng trong 10 giây.',
     thumbnailUrl: '/images/products/lip-crayon-blur.png',
     price: 199000,
     compareAtPrice: 240000,
@@ -299,9 +299,9 @@ const PRODUCTS: ProductSeed[] = [
     sku: 'LMN-FACE-001',
     name: 'Phấn Nước Lemonade Matte & Glow Cushion',
     shortDescription:
-      'Lớp nền bán lì mỏng mịn, che phủ tự nhiên lỗ chân lông và bền màu suốt 8 giờ [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP].',
+      'Lớp nền bán lì mỏng mịn, che phủ tự nhiên lỗ chân lông và bền màu suốt 8 giờ.',
     description:
-      'Phấn nước thiết kế riêng cho khí hậu nhiệt đới nóng ẩm, cân bằng giữa độ kiềm dầu vùng chữ T và độ ẩm mịn ở hai bên má. [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP]',
+      'Phấn nước thiết kế riêng cho khí hậu nhiệt đới nóng ẩm, cân bằng giữa độ kiềm dầu vùng chữ T và độ ẩm mịn ở hai bên má.',
     thumbnailUrl: '/images/products/cushion-matte-glow.png',
     price: 389000,
     compareAtPrice: 450000,
@@ -349,9 +349,9 @@ const PRODUCTS: ProductSeed[] = [
     sku: 'LMN-FACE-002',
     name: 'Má Hồng Kem Peach Soufflé Liquid Blush',
     shortDescription:
-      'Má hồng dạng lỏng mịn mượt, dễ tán bằng tay cho đôi gò má ửng hồng tự nhiên [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP].',
+      'Má hồng dạng lỏng mịn mượt, dễ tán bằng tay cho đôi gò má ửng hồng tự nhiên.',
     description:
-      'Chỉ cần 1–2 chấm nhỏ, Peach Soufflé Liquid Blush nhanh chóng hòa quyện vào lớp nền mà không làm xê dịch kem nền bên dưới. [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP]',
+      'Chỉ cần 1–2 chấm nhỏ, Peach Soufflé Liquid Blush nhanh chóng hòa quyện vào lớp nền mà không làm xê dịch kem nền bên dưới.',
     thumbnailUrl: '/images/products/liquid-blush-peach.png',
     price: 259000,
     compareAtPrice: 299000,
@@ -399,9 +399,9 @@ const PRODUCTS: ProductSeed[] = [
     sku: 'LMN-FACE-003',
     name: 'Phấn Phủ Kiềm Dầu Silk Blur Setting Powder',
     shortDescription:
-      'Hạt phấn siêu mịn trong suốt giúp khóa chặt lớp nền và làm mờ lỗ chân lông tức thì [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP].',
+      'Hạt phấn siêu mịn trong suốt giúp khóa chặt lớp nền và làm mờ lỗ chân lông tức thì.',
     description:
-      'Silk Blur Setting Powder hấp thụ dầu thừa nhẹ nhàng mà không làm mốc nền hay trắng bệch dưới ánh đèn flash. [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP]',
+      'Silk Blur Setting Powder hấp thụ dầu thừa nhẹ nhàng mà không làm mốc nền hay trắng bệch dưới ánh đèn flash.',
     thumbnailUrl: '/images/products/setting-powder-silk.png',
     price: 279000,
     compareAtPrice: 320000,
@@ -424,9 +424,9 @@ const PRODUCTS: ProductSeed[] = [
     sku: 'LMN-FACE-004',
     name: 'Kem Che Khuyết Điểm Smooth Cover Concealer',
     shortDescription:
-      'Độ che phủ cao cho quầng thâm và nốt mụn nhỏ nhưng vẫn giữ bề mặt mịn mượt [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP].',
+      'Độ che phủ cao cho quầng thâm và nốt mụn nhỏ nhưng vẫn giữ bề mặt mịn mượt.',
     description:
-      'Kết cấu kem dẻo dễ tán không đọng vào nếp nhăn dưới mắt, giúp vùng da khuyết điểm đồng đều màu sắc với lớp nền. [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP]',
+      'Kết cấu kem dẻo dễ tán không đọng vào nếp nhăn dưới mắt, giúp vùng da khuyết điểm đồng đều màu sắc với lớp nền.',
     thumbnailUrl: '/images/products/concealer-cover.png',
     price: 229000,
     compareAtPrice: null,
@@ -466,9 +466,9 @@ const PRODUCTS: ProductSeed[] = [
     sku: 'LMN-FACE-005',
     name: 'Sáp Bắt Sáng Butter Glow Highlighter Balm',
     shortDescription:
-      'Thanh bắt sáng dạng sáp ánh ngọc trai sâm-panh cho hiệu ứng da căng bóng tự nhiên [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP].',
+      'Thanh bắt sáng dạng sáp ánh ngọc trai sâm-panh cho hiệu ứng da căng bóng tự nhiên.',
     description:
-      'Không chứa hạt nhũ to thô ráp, Butter Glow Highlighter Balm tan nhẹ trên gò má, sống mũi và xương quai xanh tạo ánh sáng dịu mắt. [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP]',
+      'Không chứa hạt nhũ to thô ráp, Butter Glow Highlighter Balm tan nhẹ trên gò má, sống mũi và xương quai xanh tạo ánh sáng dịu mắt.',
     thumbnailUrl: '/images/products/highlighter-balm.png',
     price: 289000,
     compareAtPrice: 330000,
@@ -493,9 +493,9 @@ const PRODUCTS: ProductSeed[] = [
     sku: 'LMN-EYE-001',
     name: 'Bảng Phấn Mắt 4 Ô Warm Peach Eyeshadow Quad',
     shortDescription:
-      '4 ô màu phối hợp hài hòa giữa lì mịn và nhũ ngọc trai cho đôi mắt ấm áp [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP].',
+      '4 ô màu phối hợp hài hòa giữa lì mịn và nhũ ngọc trai cho đôi mắt ấm áp.',
     description:
-      'Bảng mắt 4 ô được phối màu tinh gọn gồm 2 ô lì trung tính, 1 ô chuyển màu đào đất và 1 ô nhũ lấp lánh dễ dùng hằng ngày. [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP]',
+      'Bảng mắt 4 ô được phối màu tinh gọn gồm 2 ô lì trung tính, 1 ô chuyển màu đào đất và 1 ô nhũ lấp lánh dễ dùng hằng ngày.',
     thumbnailUrl: '/images/products/eyeshadow-quad-warm.png',
     price: 349000,
     compareAtPrice: 399000,
@@ -535,9 +535,9 @@ const PRODUCTS: ProductSeed[] = [
     sku: 'LMN-EYE-002',
     name: 'Chì Kẻ Mắt Gel Siêu Mảnh Slim Gel Eyeliner',
     shortDescription:
-      'Đầu chì gel 2mm lướt êm trên mí mắt, chống lem trôi với nước và dầu thừa [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP].',
+      'Đầu chì gel 2mm lướt êm trên mí mắt, chống lem trôi với nước và dầu thừa.',
     description:
-      'Slim Gel Eyeliner giúp đi đường viền sát chân mi tự nhiên hoặc kéo đuôi mắt thanh thoát mà không bị rít da mí. [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP]',
+      'Slim Gel Eyeliner giúp đi đường viền sát chân mi tự nhiên hoặc kéo đuôi mắt thanh thoát mà không bị rít da mí.',
     thumbnailUrl: '/images/products/eyeliner-slim-gel.png',
     price: 179000,
     compareAtPrice: 210000,
@@ -577,9 +577,9 @@ const PRODUCTS: ProductSeed[] = [
     sku: 'LMN-EYE-003',
     name: 'Mascara Giữ Nếp Mi Cong Curl Fix Mascara',
     shortDescription:
-      'Đầu chải cong ôm sát hàng mi, giúp mi tơi dài và giữ độ cong tự nhiên suốt nhiều giờ [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP].',
+      'Đầu chải cong ôm sát hàng mi, giúp mi tơi dài và giữ độ cong tự nhiên suốt nhiều giờ.',
     description:
-      'Công thức sợi tơ mảnh nhẹ giúp hàng mi dày tơi tự nhiên không vón cục, dễ dàng làm sạch với nước tẩy trang chuyên dụng cho mắt môi. [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP]',
+      'Công thức sợi tơ mảnh nhẹ giúp hàng mi dày tơi tự nhiên không vón cục, dễ dàng làm sạch với nước tẩy trang chuyên dụng cho mắt môi.',
     thumbnailUrl: '/images/products/mascara-curl-fix.png',
     price: 239000,
     compareAtPrice: 280000,
@@ -602,9 +602,9 @@ const PRODUCTS: ProductSeed[] = [
     sku: 'LMN-EYE-004',
     name: 'Chì Kẻ Mày Hai Đầu Duo Brow Pencil',
     shortDescription:
-      'Đầu chì vát tam giác dễ phác dáng mày kèm đầu cọ xoắn tán đều sợi tự nhiên [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP].',
+      'Đầu chì vát tam giác dễ phác dáng mày kèm đầu cọ xoắn tán đều sợi tự nhiên.',
     description:
-      'Duo Brow Pencil có độ cứng vừa phải giúp phẩy sợi tự nhiên mà không bị bết màu, phù hợp cho cả người mới bắt đầu. [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP]',
+      'Duo Brow Pencil có độ cứng vừa phải giúp phẩy sợi tự nhiên mà không bị bết màu, phù hợp cho cả người mới bắt đầu.',
     thumbnailUrl: '/images/products/brow-pencil-duo.png',
     price: 169000,
     compareAtPrice: null,
@@ -644,9 +644,9 @@ const PRODUCTS: ProductSeed[] = [
     sku: 'LMN-EYE-005',
     name: 'Nhũ Mắt Nước Lấp Lánh Dewy Liquid Glitter',
     shortDescription:
-      'Nhũ mắt dạng lỏng gốc nước dễ chịu, bám chắc vào bầu mắt và bọng mắt dưới [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP].',
+      'Nhũ mắt dạng lỏng gốc nước dễ chịu, bám chắc vào bầu mắt và bọng mắt dưới.',
     description:
-      'Kết hợp ánh nhũ mịn và hạt kim tuyến đa sắc cỡ nhỏ giúp đôi mắt bắt sáng tinh tế cho các buổi dạo phố hoặc tiệc tối. [DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP]',
+      'Kết hợp ánh nhũ mịn và hạt kim tuyến đa sắc cỡ nhỏ giúp đôi mắt bắt sáng tinh tế cho các buổi dạo phố hoặc tiệc tối.',
     thumbnailUrl: '/images/products/glitter-liquid-eye.png',
     price: 209000,
     compareAtPrice: 245000,
@@ -690,7 +690,7 @@ const BLOG_POSTS: BlogSeed[] = [
     excerpt:
       'Gợi ý cách phối sắc cam san hô, hồng đào sữa và đất nung giúp gương mặt bừng sáng tự nhiên dù chỉ trang điểm nhẹ.',
     content:
-      'Lựa chọn màu son phù hợp với sắc độ da giúp tổng thể gương mặt trở nên hài hòa và tràn đầy sức sống. Với làn da tông ấm phổ biến ở châu Á, các sắc son cam san hô (Coral Sugar) hay đất nung ánh hồng (Terracotta Rose) mang lại vẻ rạng rỡ mà không kén trang phục.\n\nMẹo nhỏ từ LEMONADE: Hãy dưỡng ẩm môi trước 5 phút bằng son dưỡng mật ong, thấm nhẹ lớp dầu thừa rồi tán một lớp son kem mỏng ở lòng môi. Nếu muốn tham dự buổi hẹn tối, bạn có thể chồng thêm một lớp son bóng trong trẻo ở giữa môi để tăng hiệu ứng căng mọng.\n\n[DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP — Nhóm 4 Thương mại điện tử]',
+      'Lựa chọn màu son phù hợp với sắc độ da giúp tổng thể gương mặt trở nên hài hòa và tràn đầy sức sống. Với làn da tông ấm phổ biến ở châu Á, các sắc son cam san hô (Coral Sugar) hay đất nung ánh hồng (Terracotta Rose) mang lại vẻ rạng rỡ mà không kén trang phục.\n\nMẹo nhỏ từ LEMONADE: Hãy dưỡng ẩm môi trước 5 phút bằng son dưỡng mật ong, thấm nhẹ lớp dầu thừa rồi tán một lớp son kem mỏng ở lòng môi. Nếu muốn tham dự buổi hẹn tối, bạn có thể chồng thêm một lớp son bóng trong trẻo ở giữa môi để tăng hiệu ứng căng mọng.',
     coverImageUrl: '/images/blog/blog-1.png',
     isFeatured: true,
     publishedAt: new Date('2026-12-01T08:00:00.000Z'),
@@ -702,7 +702,7 @@ const BLOG_POSTS: BlogSeed[] = [
     excerpt:
       'Từ bước dưỡng ẩm tối giản đến kỹ thuật dặm phấn nước đúng lực và khóa nền bằng phấn phủ kiềm dầu vùng chữ T.',
     content:
-      'Trong thời tiết nóng ẩm, lớp nền dày dễ gây nặng mặt và nhanh xuống tông vào buổi chiều. Thay vì thoa nhiều lớp kem đặc, bạn hãy ưu tiên làm sạch dịu nhẹ, cấp ẩm vừa đủ và để kem dưỡng thấm hoàn toàn khoảng 3 phút trước khi đánh nền.\n\nKhi sử dụng cushion, hãy lấy một lượng phấn vừa đủ lên bông mút, dặm bớt ở nắp hộp rồi tán đều từ vùng trung tâm gò má ra ngoài. Cuối cùng, dùng phấn phủ kiềm dầu siêu mịn dặm nhẹ ở vùng cánh mũi và trán để lớp trang điểm bền đẹp tự nhiên.\n\n[DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP — Nhóm 4 Thương mại điện tử]',
+      'Trong thời tiết nóng ẩm, lớp nền dày dễ gây nặng mặt và nhanh xuống tông vào buổi chiều. Thay vì thoa nhiều lớp kem đặc, bạn hãy ưu tiên làm sạch dịu nhẹ, cấp ẩm vừa đủ và để kem dưỡng thấm hoàn toàn khoảng 3 phút trước khi đánh nền.\n\nKhi sử dụng cushion, hãy lấy một lượng phấn vừa đủ lên bông mút, dặm bớt ở nắp hộp rồi tán đều từ vùng trung tâm gò má ra ngoài. Cuối cùng, dùng phấn phủ kiềm dầu siêu mịn dặm nhẹ ở vùng cánh mũi và trán để lớp trang điểm bền đẹp tự nhiên.',
     coverImageUrl: '/images/blog/blog-2.png',
     isFeatured: true,
     publishedAt: new Date('2026-12-05T08:00:00.000Z'),
@@ -714,7 +714,7 @@ const BLOG_POSTS: BlogSeed[] = [
     excerpt:
       'Chỉ với 4 món cơ bản gồm cushion, má hồng kem đào, chì kẻ mày và son tint nhung, bạn đã sẵn sàng tự tin xuống phố.',
     content:
-      'Trang điểm hằng ngày không cần quá cầu kỳ nhiều bước. Triết lý "A little glow, a lot of you" hướng đến việc tôn lên đường nét sẵn có của bạn một cách nhanh gọn và thoải mái nhất.\n\n1. Dặm một lớp cushion mỏng đều màu da.\n2. Phẩy nhẹ chì kẻ mày hai đầu và chải đều bằng đầu spoolie.\n3. Chấm má hồng kem đào lên gò má và tán nhẹ cả lên sống mũi để tạo nét tươi tắn.\n4. Hoàn thiện bằng một lớp son tint nhung nhẹ môi.\n\n[DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP — Nhóm 4 Thương mại điện tử]',
+      'Trang điểm hằng ngày không cần quá cầu kỳ nhiều bước. Triết lý "A little glow, a lot of you" hướng đến việc tôn lên đường nét sẵn có của bạn một cách nhanh gọn và thoải mái nhất.\n\n1. Dặm một lớp cushion mỏng đều màu da.\n2. Phẩy nhẹ chì kẻ mày hai đầu và chải đều bằng đầu spoolie.\n3. Chấm má hồng kem đào lên gò má và tán nhẹ cả lên sống mũi để tạo nét tươi tắn.\n4. Hoàn thiện bằng một lớp son tint nhung nhẹ môi.',
     coverImageUrl: '/images/blog/blog-3.png',
     isFeatured: false,
     publishedAt: new Date('2026-12-09T08:00:00.000Z'),
@@ -726,7 +726,7 @@ const BLOG_POSTS: BlogSeed[] = [
     excerpt:
       'Những thói quen nhỏ nhưng quan trọng giúp kéo dài tuổi thọ sản phẩm trang điểm và hạn chế bít tắc lỗ chân lông.',
     content:
-      'Bông phấn cushion và cọ trang điểm tiếp xúc trực tiếp với da mỗi ngày nên cần được làm sạch định kỳ 1–2 lần mỗi tuần bằng dung dịch dịu nhẹ và phơi khô tự nhiên ở nơi thoáng gió.\n\nNgoài ra, hãy đậy chặt nắp khay bên trong của hộp phấn nước, tránh để son và cushion gần cửa sổ có nắng gắt hoặc trong cốp xe nhiệt độ cao để bảo toàn kết cấu sản phẩm.\n\n[DỮ LIỆU MẪU PHỤC VỤ HỌC TẬP — Nhóm 4 Thương mại điện tử]',
+      'Bông phấn cushion và cọ trang điểm tiếp xúc trực tiếp với da mỗi ngày nên cần được làm sạch định kỳ 1–2 lần mỗi tuần bằng dung dịch dịu nhẹ và phơi khô tự nhiên ở nơi thoáng gió.\n\nNgoài ra, hãy đậy chặt nắp khay bên trong của hộp phấn nước, tránh để son và cushion gần cửa sổ có nắng gắt hoặc trong cốp xe nhiệt độ cao để bảo toàn kết cấu sản phẩm.',
     coverImageUrl: '/images/blog/blog-4.png',
     isFeatured: false,
     publishedAt: new Date('2026-12-12T08:00:00.000Z'),

@@ -15,12 +15,14 @@ describe('Vietnamese phone normalization (BR-ORDER-18) & PII masking', () => {
     expect(normalizeVietnamesePhone('0789123456')).toBe('0789123456');
     expect(normalizeVietnamesePhone('0812345678')).toBe('0812345678');
     expect(normalizeVietnamesePhone('0567890123')).toBe('0567890123');
+    expect(normalizeVietnamesePhone('0212345678')).toBe('0212345678');
+    expect(normalizeVietnamesePhone('02838123456')).toBe('02838123456');
   });
 
-  it('rejects invalid Vietnamese mobile numbers', () => {
-    expect(tryNormalizeVietnamesePhone('0212345678')).toBeNull();
+  it('rejects invalid Vietnamese phone numbers', () => {
+    expect(tryNormalizeVietnamesePhone('0012345678')).toBeNull();
     expect(tryNormalizeVietnamesePhone('091234567')).toBeNull();
-    expect(tryNormalizeVietnamesePhone('09123456789')).toBeNull();
+    expect(tryNormalizeVietnamesePhone('091234567890')).toBeNull();
     expect(tryNormalizeVietnamesePhone('09123abc78')).toBeNull();
     expect(() => normalizeVietnamesePhone('invalid')).toThrow();
   });

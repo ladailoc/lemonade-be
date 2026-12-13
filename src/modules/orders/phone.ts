@@ -1,4 +1,4 @@
-const VN_PHONE_REGEX = /^0(3|5|7|8|9)[0-9]{8}$/;
+const VN_PHONE_REGEX = /^0[1-9][0-9]{8,9}$/;
 
 export function tryNormalizeVietnamesePhone(raw: string): string | null {
   const cleaned = raw.replace(/[\s.-]/g, '');
