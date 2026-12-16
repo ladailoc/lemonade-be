@@ -7,11 +7,14 @@ import type {
   PrismaClient,
 } from '@prisma/client';
 import { SITE_CONFIG } from '../../config/site-config';
+import { withPgTransactionRetry } from '../../lib/pg-retry';
 import { AppError } from '../../middleware/error-handler';
+import { redeemOrderCouponsOnce, releaseOrderCouponsOnce } from '../orders/coupon.helper';
 import {
   commitOrderHeldReservations,
   releaseOrderReservationsOnce,
 } from '../orders/inventory.service';
+import { createNotificationOnce, recordOrderStatusHistory } from '../orders/order-history.helper';
 import { getDbNow } from './payment-expiration.service';
 
 export interface SimulatePaymentInput {
@@ -26,6 +29,7 @@ export interface SimulatePaymentInput {
 interface LockedOrderRow {
   id: string;
   order_code: string;
+  user_id: string | null;
   order_status: OrderStatus;
   payment_status: OrderPaymentStatus;
   payment_method: PaymentMethod;
@@ -61,11 +65,11 @@ export async function simulateSandboxPayment(
       };
 
   try {
-    txResult = await prisma.$transaction(async (tx) => {
+    txResult = await withPgTransactionRetry(prisma, async (tx) => {
       const dbNow = await getDbNow(tx);
 
       const lockedOrders = await tx.$queryRaw<LockedOrderRow[]>`
-        SELECT id, order_code, order_status, payment_status, payment_method, total_amount
+        SELECT id, order_code, user_id, order_status, payment_status, payment_method, total_amount
         FROM orders
         WHERE order_code = ${input.orderCode}
         FOR UPDATE
@@ -114,7 +118,7 @@ export async function simulateSandboxPayment(
         );
       }
 
-      // Server-time authority check: if already past expiresAt, commit EXPIRED & release stock once
+      // Server-time authority check: if already past expiresAt, commit EXPIRED & release stock + coupon once
       if (dbNow > new Date(attempt.expires_at)) {
         await tx.paymentAttempt.update({
           where: { id: attempt.id },
@@ -124,7 +128,12 @@ export async function simulateSandboxPayment(
           where: { id: order.id },
           data: { paymentStatus: 'EXPIRED', updatedAt: dbNow },
         });
-        await releaseOrderReservationsOnce(tx, order.id, 'EXPIRED', ['HELD'], dbNow);
+        await releaseOrderReservationsOnce(tx, order.id, 'EXPIRED', ['HELD'], dbNow, {
+          onBeforeRestoreStock: async () => {
+            await releaseOrderCouponsOnce(tx, order.id, ['RESERVED'], dbNow);
+          },
+        });
+        await releaseOrderCouponsOnce(tx, order.id, ['RESERVED'], dbNow);
 
         return {
           committedError: {
@@ -165,7 +174,12 @@ export async function simulateSandboxPayment(
             totalAmount: true,
           },
         });
-        await releaseOrderReservationsOnce(tx, order.id, 'EXPIRED', ['HELD'], dbNow);
+        await releaseOrderReservationsOnce(tx, order.id, 'EXPIRED', ['HELD'], dbNow, {
+          onBeforeRestoreStock: async () => {
+            await releaseOrderCouponsOnce(tx, order.id, ['RESERVED'], dbNow);
+          },
+        });
+        await releaseOrderCouponsOnce(tx, order.id, ['RESERVED'], dbNow);
 
         return {
           payload: {
@@ -293,12 +307,39 @@ export async function simulateSandboxPayment(
           paymentMethod: true,
           subtotal: true,
           discountAmount: true,
+          productDiscountAmount: true,
+          shippingDiscountAmount: true,
           shippingFee: true,
           totalAmount: true,
         },
       });
 
       await commitOrderHeldReservations(tx, order.id, dbNow);
+      await redeemOrderCouponsOnce(tx, order.id, dbNow);
+
+      await recordOrderStatusHistory(tx, {
+        orderId: order.id,
+        previousStatus: order.order_status,
+        newStatus: 'PLACED',
+        actorType: 'PAYMENT_VERIFIER',
+        eventKey: `payment_verified_${attempt.payment_code}`,
+        note: 'Xác nhận thanh toán thành công qua Sandbox.',
+        createdAt: dbNow,
+      });
+
+      if (order.user_id) {
+        await createNotificationOnce(tx, {
+          userId: order.user_id,
+          type: 'PAYMENT',
+          title: 'Thanh toán thành công',
+          message: `Đơn hàng ${order.order_code} đã được xác nhận thanh toán thành công.`,
+          referenceType: 'ORDER',
+          referenceId: order.order_code,
+          actionUrl: `/account/orders/${order.order_code}`,
+          eventKey: `payment_paid_${order.id}`,
+          createdAt: dbNow,
+        });
+      }
 
       return {
         payload: {

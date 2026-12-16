@@ -9,8 +9,12 @@ describe('Server-authoritative VND pricing & shipping rules', () => {
     const pricing = computeOrderPricing([{ unitPrice: 299000, quantity: 1 }]);
     expect(pricing).toEqual({
       subtotal: 299000,
-      discountAmount: 0,
+      productDiscountAmount: 0,
+      baseShippingFee: 30000,
+      shippingDiscountAmount: 0,
+      finalShippingFee: 30000,
       shippingFee: 30000,
+      discountAmount: 0,
       freeShipThreshold: 500000,
       totalAmount: 329000,
     });
@@ -20,15 +24,73 @@ describe('Server-authoritative VND pricing & shipping rules', () => {
     expect(computeShippingFee(500000)).toBe(0);
     expect(computeShippingFee(598000)).toBe(0);
 
-    const pricing = computeOrderPricing([
-      { unitPrice: 250000, quantity: 2 },
-    ]);
+    const pricing = computeOrderPricing([{ unitPrice: 250000, quantity: 2 }]);
     expect(pricing).toEqual({
       subtotal: 500000,
-      discountAmount: 0,
+      productDiscountAmount: 0,
+      baseShippingFee: 0,
+      shippingDiscountAmount: 0,
+      finalShippingFee: 0,
       shippingFee: 0,
+      discountAmount: 0,
       freeShipThreshold: 500000,
       totalAmount: 500000,
+    });
+  });
+
+  it('computes PERCENT coupon with Math.floor and maxDiscountAmount cap', () => {
+    const pricing = computeOrderPricing([{ unitPrice: 299000, quantity: 1 }], {
+      discountType: 'PERCENT',
+      discountValue: 15,
+      maxDiscountAmount: 40000,
+    });
+    expect(pricing).toEqual({
+      subtotal: 299000,
+      productDiscountAmount: 40000,
+      baseShippingFee: 30000,
+      shippingDiscountAmount: 0,
+      finalShippingFee: 30000,
+      shippingFee: 30000,
+      discountAmount: 40000,
+      freeShipThreshold: 500000,
+      totalAmount: 289000,
+    });
+  });
+
+  it('TC83: SHIPPING coupon never double-subtracts shippingDiscountAmount and clamps finalShippingFee >= 0', () => {
+    const pricing = computeOrderPricing([{ unitPrice: 299000, quantity: 1 }], {
+      discountType: 'SHIPPING',
+      discountValue: 50000,
+    });
+    expect(pricing).toEqual({
+      subtotal: 299000,
+      productDiscountAmount: 0,
+      baseShippingFee: 30000,
+      shippingDiscountAmount: 30000,
+      finalShippingFee: 0,
+      shippingFee: 0,
+      discountAmount: 30000,
+      freeShipThreshold: 500000,
+      totalAmount: 299000,
+    });
+  });
+
+  it('TC82: supports totalAmount === 0 when product discount covers 100% of freeship subtotal', () => {
+    const pricing = computeOrderPricing([{ unitPrice: 500000, quantity: 1 }], {
+      discountType: 'PERCENT',
+      discountValue: 100,
+      maxDiscountAmount: null,
+    });
+    expect(pricing).toEqual({
+      subtotal: 500000,
+      productDiscountAmount: 500000,
+      baseShippingFee: 0,
+      shippingDiscountAmount: 0,
+      finalShippingFee: 0,
+      shippingFee: 0,
+      discountAmount: 500000,
+      freeShipThreshold: 500000,
+      totalAmount: 0,
     });
   });
 

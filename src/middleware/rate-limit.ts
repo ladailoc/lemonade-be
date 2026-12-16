@@ -19,6 +19,12 @@ function createLimiter(windowMs: number, max: number, message: string) {
   });
 }
 
+export const authLimiter = createLimiter(
+  15 * 60 * 1000,
+  10,
+  'Bạn đã thực hiện quá nhiều yêu cầu xác thực. Vui lòng thử lại sau 15 phút.',
+);
+
 export const createOrderLimiter = createLimiter(
   60 * 1000,
   10,
@@ -47,6 +53,24 @@ export const newsletterLimiter = createLimiter(
   5 * 60 * 1000,
   5,
   'Bạn đã đăng ký bản tin quá nhiều lần. Vui lòng thử lại sau 5 phút.',
+);
+
+export const reviewCreateLimiter = createLimiter(
+  15 * 60 * 1000,
+  10,
+  'Bạn đã gửi đánh giá quá nhiều lần. Vui lòng thử lại sau 15 phút.',
+);
+
+export const chatConversationLimiter = createLimiter(
+  15 * 60 * 1000,
+  10,
+  'Bạn đã tạo quá nhiều phiên hỗ trợ. Vui lòng thử lại sau ít phút.',
+);
+
+export const chatMessageLimiter = createLimiter(
+  60 * 1000,
+  20,
+  'Bạn gửi tin nhắn quá nhanh. Vui lòng chờ giây lát.',
 );
 
 export const generalApiLimiter = createLimiter(

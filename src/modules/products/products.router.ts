@@ -5,8 +5,17 @@ import { prisma } from '../../config/prisma';
 import { SITE_CONFIG } from '../../config/site-config';
 import { AppError } from '../../middleware/error-handler';
 import { validateQuery } from '../../middleware/validate';
+import { productReviewsRouter } from '../reviews/reviews.router';
+import { getRecommendedTogetherProducts } from './recommendations.helper';
+import {
+  EMPTY_REVIEW_SUMMARY,
+  fetchProductReviewSummaries,
+  fetchSingleProductReviewSummary,
+} from './review-summary.helper';
 
 export const productsRouter = Router();
+
+productsRouter.use('/', productReviewsRouter);
 
 const BooleanStringSchema = z.enum(['true', 'false']).transform((v) => v === 'true');
 
@@ -166,24 +175,34 @@ productsRouter.get('/', validateQuery(ListProductsQuerySchema), async (_req, res
   ]);
 
   const totalPages = Math.max(1, Math.ceil(total / query.pageSize));
+  const reviewSummaries = await fetchProductReviewSummaries(
+    prisma,
+    products.map((p) => p.id),
+  );
 
   res.status(200).json({
-    items: products.map((p) => ({
-      id: p.id,
-      name: p.name,
-      slug: p.slug,
-      sku: p.sku,
-      brand: p.brand,
-      shortDescription: p.shortDescription,
-      thumbnailUrl: p.thumbnailUrl,
-      price: p.price,
-      compareAtPrice: p.compareAtPrice,
-      hasVariants: p.hasVariants,
-      totalStock: computeTotalStock(p),
-      isFeatured: p.isFeatured,
-      isNew: p.isNew,
-      category: p.category,
-    })),
+    items: products.map((p) => {
+      const reviewSummary = reviewSummaries.get(p.id) ?? EMPTY_REVIEW_SUMMARY;
+      return {
+        id: p.id,
+        name: p.name,
+        slug: p.slug,
+        sku: p.sku,
+        brand: p.brand,
+        shortDescription: p.shortDescription,
+        thumbnailUrl: p.thumbnailUrl,
+        price: p.price,
+        compareAtPrice: p.compareAtPrice,
+        hasVariants: p.hasVariants,
+        totalStock: computeTotalStock(p),
+        isFeatured: p.isFeatured,
+        isNew: p.isNew,
+        category: p.category,
+        avgRating: reviewSummary.avgRating,
+        reviewCount: reviewSummary.totalReviews,
+        reviewSummary,
+      };
+    }),
     total,
     page: query.page,
     pageSize: query.pageSize,
@@ -261,6 +280,19 @@ productsRouter.get('/:slug', async (req, res) => {
     },
   });
 
+  const [reviewSummary, relatedReviewSummaries, recommendedTogether] = await Promise.all([
+    fetchSingleProductReviewSummary(prisma, product.id),
+    fetchProductReviewSummaries(
+      prisma,
+      relatedRaw.map((rp) => rp.id),
+    ),
+    getRecommendedTogetherProducts(prisma, {
+      excludeProductIds: [product.id],
+      sourceCategorySlugs: [product.category.slug],
+      limit: 3,
+    }),
+  ]);
+
   res.status(200).json({
     product: {
       id: product.id,
@@ -296,21 +328,29 @@ productsRouter.get('/:slug', async (req, res) => {
       effectivePrice: v.priceOverride ?? product.price,
       stockQuantity: v.stockQuantity,
     })),
-    relatedProducts: relatedRaw.map((rp) => ({
-      id: rp.id,
-      name: rp.name,
-      slug: rp.slug,
-      sku: rp.sku,
-      brand: rp.brand,
-      shortDescription: rp.shortDescription,
-      thumbnailUrl: rp.thumbnailUrl,
-      price: rp.price,
-      compareAtPrice: rp.compareAtPrice,
-      hasVariants: rp.hasVariants,
-      totalStock: computeTotalStock(rp),
-      isFeatured: rp.isFeatured,
-      isNew: rp.isNew,
-      category: rp.category,
-    })),
+    reviewSummary,
+    recommendedTogether,
+    relatedProducts: relatedRaw.map((rp) => {
+      const rpReviewSummary = relatedReviewSummaries.get(rp.id) ?? EMPTY_REVIEW_SUMMARY;
+      return {
+        id: rp.id,
+        name: rp.name,
+        slug: rp.slug,
+        sku: rp.sku,
+        brand: rp.brand,
+        shortDescription: rp.shortDescription,
+        thumbnailUrl: rp.thumbnailUrl,
+        price: rp.price,
+        compareAtPrice: rp.compareAtPrice,
+        hasVariants: rp.hasVariants,
+        totalStock: computeTotalStock(rp),
+        isFeatured: rp.isFeatured,
+        isNew: rp.isNew,
+        category: rp.category,
+        avgRating: rpReviewSummary.avgRating,
+        reviewCount: rpReviewSummary.totalReviews,
+        reviewSummary: rpReviewSummary,
+      };
+    }),
   });
 });

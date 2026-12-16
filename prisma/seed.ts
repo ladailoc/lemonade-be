@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
+import bcrypt from 'bcryptjs';
 
 interface CategorySeed {
   slug: string;
@@ -77,6 +78,30 @@ const CATEGORIES: CategorySeed[] = [
       'Bảng phấn mắt 4 ô, chì kẻ mày, eyeliner siêu mảnh và mascara chuốt mi cong giữ nếp lâu trôi.',
     imageUrl: '/images/categories/cat-eyes.png',
     sortOrder: 3,
+  },
+  {
+    slug: 'chong-nang-duong-da',
+    name: 'Chống nắng & Dưỡng nền',
+    description:
+      'Kem chống nắng nâng tông, kem lót mịn lỗ chân lông, gel dưỡng chuẩn bị da và xịt khoá nền ẩm mượt.',
+    imageUrl: '/images/categories/cat-skincare.jpg',
+    sortOrder: 4,
+  },
+  {
+    slug: 'tay-trang-lam-sach',
+    name: 'Tẩy trang & Làm sạch',
+    description:
+      'Nước tẩy trang micellar dịu nhẹ, dầu tẩy trang mắt môi hai lớp, sữa rửa mặt cân bằng pH và bông cotton hữu cơ.',
+    imageUrl: '/images/categories/cat-cleansing.jpg',
+    sortOrder: 5,
+  },
+  {
+    slug: 'dung-cu-trang-diem',
+    name: 'Cọ & Dụng cụ trang điểm',
+    description:
+      'Bộ cọ trang điểm chuyên dụng, mút tán nền giọt nước, kẹp bấm mi cong tự nhiên và túi canvas đựng mỹ phẩm.',
+    imageUrl: '/images/categories/cat-tools.jpg',
+    sortOrder: 6,
   },
 ];
 
@@ -680,6 +705,406 @@ const PRODUCTS: ProductSeed[] = [
       },
     ],
   },
+
+  // === 4. CHỐNG NẮNG & DƯỠNG NỀN (5 products) ===
+  {
+    categorySlug: 'chong-nang-duong-da',
+    slug: 'kem-chong-nang-nang-tong-peach-tone-up',
+    sku: 'LMN-SKIN-001',
+    name: 'Kem Chống Nắng Nâng Tông Peach Tone-Up SPF50+',
+    shortDescription:
+      'Chống nắng phổ rộng SPF50+ PA++++ nâng tông hồng đào nhẹ nhàng, không vệt trắng.',
+    description:
+      'Kem chống nắng vật lý lai hóa học với màng lọc UV bền vững, đồng thời nâng tông da tươi tắn tự nhiên như lớp kem lót mỏng nhẹ cho ngày bận rộn.',
+    thumbnailUrl: '/images/products/sunscreen-tone-up.jpg',
+    price: 329000,
+    compareAtPrice: 380000,
+    ingredients:
+      'Water, Zinc Oxide, Ethylhexyl Methoxycinnamate, Niacinamide, Prunus Persica Fruit Extract, Hyaluronic Acid.',
+    benefits: 'Bảo vệ da trước tia UVA/UVB, nâng tông sáng hồng tự nhiên, thấm nhanh không bết rít.',
+    volume: '50ml',
+    packaging: 'Tuýp nhựa mềm đầu nhỏ giọt màu hồng đào tối giản.',
+    usageGuide: 'Thoa đủ 2 đốt ngón tay lên mặt và cổ trước khi ra nắng 15 phút, dặm lại sau mỗi 3–4 giờ.',
+    storageGuide: 'Đậy nắp kín sau khi dùng, tránh ánh nắng trực tiếp và nhiệt độ cao.',
+    origin: 'Hàn Quốc (Mẫu học tập)',
+    hasVariants: false,
+    stockQuantity: 30,
+    isFeatured: true,
+    isNew: true,
+    variants: [],
+  },
+  {
+    categorySlug: 'chong-nang-duong-da',
+    slug: 'kem-lot-min-lo-chan-long-pore-blur',
+    sku: 'LMN-SKIN-002',
+    name: 'Kem Lót Mịn Lỗ Chân Lông Pore Blur Primer',
+    shortDescription:
+      'Làm mịn bề mặt da và thu nhỏ cảm giác lỗ chân lông tức thì trước khi đánh cushion.',
+    description:
+      'Pore Blur Primer tạo lớp màng lụa mỏng giúp phấn nền bám chặt hơn, hạn chế đọng rãnh cười và giữ vùng chữ T ráo mịn suốt nhiều giờ.',
+    thumbnailUrl: '/images/products/primer-pore-blur.jpg',
+    price: 289000,
+    compareAtPrice: 330000,
+    ingredients: 'Cyclopentasiloxane, Dimethicone Crosspolymer, Silica, Tocopherol, Centella Asiatica Extract.',
+    benefits: 'Làm mờ lỗ chân lông tự nhiên, giúp lớp nền bền màu và mịn mượt.',
+    volume: '30ml',
+    packaging: 'Tuýp kem bơ đầu vòi thon gọn dễ kiểm soát lượng lấy.',
+    usageGuide: 'Lấy một hạt đậu nhỏ thoa mỏng vùng chữ T và hai bên cánh mũi trước khi dặm cushion.',
+    storageGuide: 'Bảo quản nơi thoáng mát, tránh ẩm.',
+    origin: 'Hàn Quốc (Mẫu học tập)',
+    hasVariants: false,
+    stockQuantity: 25,
+    isFeatured: false,
+    isNew: true,
+    variants: [],
+  },
+  {
+    categorySlug: 'chong-nang-duong-da',
+    slug: 'xit-khoa-nen-cap-am-butter-dew-mist',
+    sku: 'LMN-SKIN-003',
+    name: 'Xịt Khoá Nền & Cấp Ẩm Butter Dew Mist',
+    shortDescription:
+      'Tia sương siêu mịn giúp cố định lớp trang điểm lâu trôi và cấp ẩm tức thì cho làn da.',
+    description:
+      'Butter Dew Mist kết hợp màng khóa nền thoáng khí cùng chiết xuất hoa cúc và Panthenol, giúp lớp phấn hòa quyện vào da tự nhiên không mốc phấn.',
+    thumbnailUrl: '/images/products/setting-mist-dew.jpg',
+    price: 259000,
+    compareAtPrice: null,
+    ingredients: 'Water, Butylene Glycol, Panthenol, Chamomilla Recutita Extract, PVP, Glycerin.',
+    benefits: 'Giữ lớp makeup bền màu đến 10 giờ, giảm cảm giác khô mốc do ngồi điều hòa.',
+    volume: '80ml',
+    packaging: 'Chai xịt phun sương áp lực mịn tông vàng bơ.',
+    usageGuide: 'Lắc nhẹ, giữ cách mặt 20cm và xịt đều theo hình chữ X và T sau khi hoàn tất trang điểm.',
+    storageGuide: 'Để nơi khô ráo, tránh nguồn nhiệt.',
+    origin: 'Hàn Quốc (Mẫu học tập)',
+    hasVariants: false,
+    stockQuantity: 28,
+    isFeatured: false,
+    isNew: true,
+    variants: [],
+  },
+  {
+    categorySlug: 'chong-nang-duong-da',
+    slug: 'mat-na-ngu-moi-mat-ong-dao',
+    sku: 'LMN-SKIN-004',
+    name: 'Mặt Nạ Ngủ Môi Mật Ong Đào',
+    shortDescription:
+      'Ủ ẩm chuyên sâu qua đêm giúp làm mềm tế bào chết và phục hồi đôi môi căng mọng.',
+    description:
+      'Kết cấu sáp mật ong tan chảy ôm sát môi suốt đêm, bổ sung chiết xuất quả đào và bơ hạt mỡ giúp sáng hôm sau đôi môi mịn màng, lên màu son lì chuẩn đẹp.',
+    thumbnailUrl: '/images/products/lip-sleeping-mask.jpg',
+    price: 199000,
+    compareAtPrice: 240000,
+    ingredients: 'Diisostearyl Malate, Butyrospermum Parkii Butter, Mel Extract, Prunus Persica Extract, Tocopherol.',
+    benefits: 'Giảm khô tróc môi nhanh chóng, nuôi dưỡng sắc môi hồng hào mềm mịn.',
+    volume: '15g',
+    packaging: 'Hũ thủy tinh mờ kèm muỗng silicone lấy sản phẩm vệ sinh.',
+    usageGuide: 'Thoa một lớp dày lên môi trước khi ngủ; sáng hôm sau lau nhẹ bằng khăn ẩm.',
+    storageGuide: 'Đậy nắp kín sau mỗi lần sử dụng.',
+    origin: 'Hàn Quốc (Mẫu học tập)',
+    hasVariants: true,
+    stockQuantity: null,
+    isFeatured: true,
+    isNew: false,
+    variants: [
+      {
+        sku: 'LMN-SKIN-004-01',
+        name: '01 Peach Honey (Đào Mật Ong)',
+        colorHex: '#F5B8A6',
+        imageUrl: '/images/products/lip-sleeping-mask.jpg',
+        priceOverride: null,
+        stockQuantity: 24,
+      },
+      {
+        sku: 'LMN-SKIN-004-02',
+        name: '02 Butter Vanilla (Vani Bơ)',
+        colorHex: '#F5D78E',
+        imageUrl: '/images/products/lip-sleeping-mask.jpg',
+        priceOverride: null,
+        stockQuantity: 20,
+      },
+    ],
+  },
+  {
+    categorySlug: 'chong-nang-duong-da',
+    slug: 'gel-duong-am-nen-mong-nhe-skin-prep',
+    sku: 'LMN-SKIN-005',
+    name: 'Gel Dưỡng Ẩm Nền Mỏng Nhẹ Skin Prep Gel',
+    shortDescription:
+      'Gel nước thẩm thấu nhanh cấp ẩm cân bằng, giúp lớp nền bám mướt không bị vón cục.',
+    description:
+      'Skin Prep Gel được tối ưu để dùng dưới lớp trang điểm, không chứa dầu nặng mặt, cung cấp Hyaluronic Acid đa phân tử giúp da căng mọng ngay tức thì.',
+    thumbnailUrl: '/images/products/moisture-prep-gel.jpg',
+    price: 319000,
+    compareAtPrice: 360000,
+    ingredients: 'Water, Glycerin, Sodium Hyaluronate, Panthenol, Centella Asiatica Extract, Allantoin.',
+    benefits: 'Làm dịu da tức thì, hạn chế tình trạng cakey khi đánh cushion hoặc phấn phủ.',
+    volume: '50ml',
+    packaging: 'Hũ kem nắp gỗ phong cách tối giản.',
+    usageGuide: 'Thoa đều một lớp mỏng lên da sạch và đợi 2 phút trước khi đánh kem chống nắng hoặc cushion.',
+    storageGuide: 'Bảo quản nơi thoáng mát dưới 30°C.',
+    origin: 'Việt Nam / Hàn Quốc (Mẫu học tập)',
+    hasVariants: false,
+    stockQuantity: 24,
+    isFeatured: false,
+    isNew: false,
+    variants: [],
+  },
+
+  // === 5. TẨY TRANG & LÀM SẠCH (4 products) ===
+  {
+    categorySlug: 'tay-trang-lam-sach',
+    slug: 'nuoc-tay-trang-diu-nhe-micellar-peach',
+    sku: 'LMN-CLN-001',
+    name: 'Nước Tẩy Trang Dịu Nhẹ Micellar Peach',
+    shortDescription:
+      'Làm sạch lớp trang điểm, kem chống nắng và bụi mịn hằng ngày mà không gây khô rát.',
+    description:
+      'Công nghệ hạt micelle siêu nhỏ cuốn trôi tạp chất nhẹ nhàng, bổ sung nước hoa hồng và chiết xuất đào dịu nhẹ phù hợp cả với làn da nhạy cảm.',
+    thumbnailUrl: '/images/products/micellar-water-peach.jpg',
+    price: 219000,
+    compareAtPrice: 259000,
+    ingredients: 'Water, Poloxamer 184, Glycerin, Prunus Persica Fruit Water, Panthenol, Disodium EDTA.',
+    benefits: 'Không cồn khô, không cay mắt, giữ ẩm tự nhiên sau khi lau.',
+    volume: '200ml / 400ml',
+    packaging: 'Chai nhựa PET trong suốt nắp bật tiện lợi.',
+    usageGuide: 'Thấm đẫm nước tẩy trang ra bông cotton, lau nhẹ theo chiều từ trong ra ngoài đến khi sạch.',
+    storageGuide: 'Tránh ánh nắng trực tiếp, đóng chặt nắp sau khi dùng.',
+    origin: 'Việt Nam (Mẫu học tập)',
+    hasVariants: true,
+    stockQuantity: null,
+    isFeatured: true,
+    isNew: true,
+    variants: [
+      {
+        sku: 'LMN-CLN-001-01',
+        name: '200ml Tiêu Chuẩn',
+        colorHex: '#F5B8A6',
+        imageUrl: '/images/products/micellar-water-peach.jpg',
+        priceOverride: null,
+        stockQuantity: 30,
+      },
+      {
+        sku: 'LMN-CLN-001-02',
+        name: '400ml Tiết Kiệm',
+        colorHex: '#E88B72',
+        imageUrl: '/images/products/micellar-water-peach.jpg',
+        priceOverride: 319000,
+        stockQuantity: 20,
+      },
+    ],
+  },
+  {
+    categorySlug: 'tay-trang-lam-sach',
+    slug: 'dau-tay-trang-mat-moi-hai-lop-dual-phase',
+    sku: 'LMN-CLN-002',
+    name: 'Dầu Tẩy Trang Mắt Môi Hai Lớp Dual-Phase',
+    shortDescription:
+      'Hòa tan nhanh mascara chống nước, eyeliner gel và son kem lì lâu trôi chỉ trong 10 giây.',
+    description:
+      'Công thức 2 tầng dầu thực vật nhẹ và nước dưỡng dịu êm giúp làm sạch triệt để vùng mắt môi nhạy cảm mà không cần chà xát mạnh.',
+    thumbnailUrl: '/images/products/eye-lip-remover.jpg',
+    price: 229000,
+    compareAtPrice: null,
+    ingredients: 'Water, Cyclopentasiloxane, Isohexadecane, Simmondsia Chinensis Seed Oil, Panthenol.',
+    benefits: 'Làm sạch gọn ghẽ lớp makeup waterproof, không gây nhờn rít hay mờ mắt.',
+    volume: '120ml',
+    packaging: 'Chai hai lớp màu đào kem có khóa nắp an toàn.',
+    usageGuide: 'Lắc đều hai lớp trước khi dùng, thấm ra bông và áp lên mắt môi 5–10 giây rồi lau nhẹ.',
+    storageGuide: 'Để nơi khô mát, tránh ánh nắng.',
+    origin: 'Hàn Quốc (Mẫu học tập)',
+    hasVariants: false,
+    stockQuantity: 26,
+    isFeatured: false,
+    isNew: false,
+    variants: [],
+  },
+  {
+    categorySlug: 'tay-trang-lam-sach',
+    slug: 'sua-rua-mat-bot-min-can-bang-ph',
+    sku: 'LMN-CLN-003',
+    name: 'Sữa Rửa Mặt Bọt Mịn Cân Bằng pH',
+    shortDescription:
+      'Độ pH 5.5 lý tưởng làm sạch sâu dịu nhẹ, giữ nguyên hàng rào ẩm tự nhiên của da.',
+    description:
+      'Sữa rửa mặt tạo bọt mịn xốp từ Amino Acid giúp loại bỏ bã nhờn và cặn tẩy trang mà không gây cảm giác căng kít sau khi rửa.',
+    thumbnailUrl: '/images/products/gentle-cleanser-foam.jpg',
+    price: 249000,
+    compareAtPrice: 289000,
+    ingredients: 'Water, Sodium Cocoyl Glycinate, Glycerin, Betaine, Centella Asiatica Extract, Citric Acid.',
+    benefits: 'Làm sạch dịu nhẹ mỗi sáng tối, hỗ trợ cân bằng dầu ẩm cho mọi loại da.',
+    volume: '120ml',
+    packaging: 'Tuýp kem tối giản nắp bật chắc chắn.',
+    usageGuide: 'Lấy lượng bằng hạt ngô, tạo bọt với nước ấm, massage nhẹ 30 giây rồi rửa sạch.',
+    storageGuide: 'Bảo quản nơi khô ráo, tránh nước vào trong tuýp.',
+    origin: 'Hàn Quốc (Mẫu học tập)',
+    hasVariants: false,
+    stockQuantity: 32,
+    isFeatured: false,
+    isNew: true,
+    variants: [],
+  },
+  {
+    categorySlug: 'tay-trang-lam-sach',
+    slug: 'bong-tay-trang-cotton-huu-co-3-lop',
+    sku: 'LMN-CLN-004',
+    name: 'Bông Tẩy Trang Cotton Hữu Cơ 3 Lớp',
+    shortDescription:
+      '100% sợi bông tự nhiên dập viền chắc chắn, mềm êm và không để lại xơ bông trên da.',
+    description:
+      'Hộp 120 miếng bông tẩy trang 3 lớp ép viền thông minh, tiết kiệm nước tẩy trang và toner tối đa mà vẫn giữ bề mặt mịn mượt dịu nhẹ.',
+    thumbnailUrl: '/images/products/organic-cotton-pads.jpg',
+    price: 149000,
+    compareAtPrice: null,
+    ingredients: '100% Bông Cotton Hữu Cơ chưa tẩy trắng công nghiệp.',
+    benefits: 'Êm ái cho vùng da mắt nhạy cảm, dùng được cho cả tẩy trang và đắp lotion mask.',
+    volume: '120 miếng / hộp',
+    packaging: 'Hộp giấy kéo rút vệ sinh kèm túi zip bảo quản.',
+    usageGuide: 'Thấm dung dịch tẩy trang hoặc nước hoa hồng vào bông và lau nhẹ nhàng trên da.',
+    storageGuide: 'Giữ nơi khô ráo, tránh ẩm mốc.',
+    origin: 'Việt Nam (Mẫu học tập)',
+    hasVariants: false,
+    stockQuantity: 45,
+    isFeatured: false,
+    isNew: false,
+    variants: [],
+  },
+
+  // === 6. CỌ & DỤNG CỤ TRANG ĐIỂM (4 products) ===
+  {
+    categorySlug: 'dung-cu-trang-diem',
+    slug: 'mut-tan-nen-giot-nuoc-mem-min',
+    sku: 'LMN-TOOL-001',
+    name: 'Mút Tán Nền Giọt Nước Mềm Mịn',
+    shortDescription:
+      'Chất mút không chứa latex siêu đàn hồi, nở to gấp rưỡi khi làm ẩm giúp tán nền tiệp da.',
+    description:
+      'Thiết kế giọt nước với đầu nhọn xử lý hốc mắt, cánh mũi và phần đáy tròn dặm nhanh vùng má cho lớp nền mỏng mịn tự nhiên.',
+    thumbnailUrl: '/images/products/makeup-sponge-drop.jpg',
+    price: 159000,
+    compareAtPrice: 189000,
+    ingredients: 'Hydrophilic Polyurethane (Latex-free).',
+    benefits: 'Hút ít kem nền, tán đều không để lại vệt cọ.',
+    volume: '1 bông mút + hộp bảo quản',
+    packaging: 'Hộp trụ thông hơi giúp mút khô thoáng nhanh.',
+    usageGuide: 'Làm ướt mút dưới vòi nước, vắt kiệt nước bằng khăn sạch trước khi dặm nền.',
+    storageGuide: 'Vệ sinh sau mỗi 2–3 lần dùng và để khô tự nhiên nơi thoáng gió.',
+    origin: 'Hàn Quốc (Mẫu học tập)',
+    hasVariants: true,
+    stockQuantity: null,
+    isFeatured: false,
+    isNew: true,
+    variants: [
+      {
+        sku: 'LMN-TOOL-001-01',
+        name: '01 Peach Soft (Hồng Đào)',
+        colorHex: '#F5B8A6',
+        imageUrl: '/images/products/makeup-sponge-drop.jpg',
+        priceOverride: null,
+        stockQuantity: 32,
+      },
+      {
+        sku: 'LMN-TOOL-001-02',
+        name: '02 Butter Cream (Vàng Bơ)',
+        colorHex: '#F5D78E',
+        imageUrl: '/images/products/makeup-sponge-drop.jpg',
+        priceOverride: null,
+        stockQuantity: 28,
+      },
+    ],
+  },
+  {
+    categorySlug: 'dung-cu-trang-diem',
+    slug: 'bo-5-co-trang-diem-peach-essential',
+    sku: 'LMN-TOOL-002',
+    name: 'Bộ 5 Cọ Trang Điểm Peach Essential',
+    shortDescription:
+      'Đầy đủ 5 cây cọ thiết yếu cho phấn phủ, má hồng, tán mắt, nhấn đuôi mắt và tô son.',
+    description:
+      'Sợi lông tổng hợp thế hệ mới mềm mượt như nhung, bắt phấn tốt mà không gây châm chích da, đi kèm ống da kem bơ tiện mang theo du lịch.',
+    thumbnailUrl: '/images/products/brush-set-peach.jpg',
+    price: 449000,
+    compareAtPrice: 520000,
+    ingredients: 'Sợi tổng hợp Vegan Microfiber, cán gỗ sơn nhám, ống nối hợp kim nhôm.',
+    benefits: 'Đáp ứng trọn vẹn chu trình trang điểm hằng ngày chỉ trong một bộ gọn nhẹ.',
+    volume: '5 cây cọ + ống đựng',
+    packaging: 'Hộp giấy cứng sang trọng kèm túi vải bảo vệ.',
+    usageGuide: 'Dùng cọ lớn cho phấn phủ/má hồng, các cọ đầu nhỏ cho bầu mắt và viền môi.',
+    storageGuide: 'Giặt cọ định kỳ 1 lần/tuần bằng dung dịch dịu nhẹ và phơi nằm ngang.',
+    origin: 'Trung Quốc / Hàn Quốc (Mẫu học tập)',
+    hasVariants: false,
+    stockQuantity: 18,
+    isFeatured: true,
+    isNew: true,
+    variants: [],
+  },
+  {
+    categorySlug: 'dung-cu-trang-diem',
+    slug: 'kep-bam-mi-cong-tu-nhien-champagne',
+    sku: 'LMN-TOOL-003',
+    name: 'Kẹp Bấm Mi Cong Tự Nhiên Champagne',
+    shortDescription:
+      'Khung cong thiết kế vừa vặn dáng mắt châu Á, nâng mi cong đều mà không gãy gập.',
+    description:
+      'Kẹp bấm mi thép không gỉ mạ màu sâm-panh kèm 2 miếng đệm silicone đàn hồi giúp nâng mi nhẹ nhàng từ gốc đến ngọn.',
+    thumbnailUrl: '/images/products/eyelash-curler.jpg',
+    price: 189000,
+    compareAtPrice: null,
+    ingredients: 'Thép không gỉ mạ Champagne Gold, đệm Silicone y tế.',
+    benefits: 'Không kẹp trúng da mí mắt, giữ độ cong tự nhiên trước khi chuốt mascara.',
+    volume: '1 kẹp bấm mi + 2 đệm thay thế',
+    packaging: 'Hộp giấy kraft tối giản.',
+    usageGuide: 'Đặt sát chân mi khi mi sạch và khô, bấm nhẹ theo 3 nấc từ chân ra giữa và ngọn mi.',
+    storageGuide: 'Lau sạch đệm cao su sau khi dùng và thay đệm mới sau mỗi 3 tháng.',
+    origin: 'Hàn Quốc (Mẫu học tập)',
+    hasVariants: false,
+    stockQuantity: 28,
+    isFeatured: false,
+    isNew: false,
+    variants: [],
+  },
+  {
+    categorySlug: 'dung-cu-trang-diem',
+    slug: 'tui-dung-my-pham-vai-canvas-butter',
+    sku: 'LMN-TOOL-004',
+    name: 'Túi Đựng Mỹ Phẩm Vải Canvas Butter',
+    shortDescription:
+      'Túi vải canvas dày dặn lót chống thấm nhẹ, đựng gọn cushion, son môi và bộ cọ.',
+    description:
+      'Túi mỹ phẩm dáng hộp chữ nhật rộng rãi với ngăn phụ bên trong giữ thỏi son và chì kẻ mày luôn ngăn nắp khi đi học, đi làm hoặc du lịch.',
+    thumbnailUrl: '/images/products/canvas-pouch-butter.jpg',
+    price: 239000,
+    compareAtPrice: 279000,
+    ingredients: 'Vải Canvas Cotton 100% dày dặn, lớp lót Polyester chống thấm nhẹ.',
+    benefits: 'Dễ giặt sạch, khóa kéo kim loại trơn mượt, form túi đứng gọn đẹp.',
+    volume: '20cm x 12cm x 9cm',
+    packaging: 'Túi dust-bag bảo quản đi kèm.',
+    usageGuide: 'Sắp xếp mỹ phẩm hằng ngày vào các ngăn phân chia bên trong túi.',
+    storageGuide: 'Giặt tay bằng nước lạnh nếu bị bẩn, phơi râm mát.',
+    origin: 'Việt Nam (Mẫu học tập)',
+    hasVariants: true,
+    stockQuantity: null,
+    isFeatured: false,
+    isNew: false,
+    variants: [
+      {
+        sku: 'LMN-TOOL-004-01',
+        name: '01 Butter Cream (Kem Bơ)',
+        colorHex: '#F5D78E',
+        imageUrl: '/images/products/canvas-pouch-butter.jpg',
+        priceOverride: null,
+        stockQuantity: 22,
+      },
+      {
+        sku: 'LMN-TOOL-004-02',
+        name: '02 Terracotta Canvas (Đất Nung)',
+        colorHex: '#C98064',
+        imageUrl: '/images/products/canvas-pouch-butter.jpg',
+        priceOverride: null,
+        stockQuantity: 18,
+      },
+    ],
+  },
 ];
 
 const BLOG_POSTS: BlogSeed[] = [
@@ -737,19 +1162,14 @@ export async function seedDatabase(prisma: PrismaClient): Promise<{
   categoriesCount: number;
   productsCount: number;
   blogPostsCount: number;
+  usersCount: number;
 }> {
   const categoryMap = new Map<string, string>();
 
   for (const cat of CATEGORIES) {
     const upserted = await prisma.category.upsert({
       where: { slug: cat.slug },
-      update: {
-        name: cat.name,
-        description: cat.description,
-        imageUrl: cat.imageUrl,
-        sortOrder: cat.sortOrder,
-        isActive: true,
-      },
+      update: {},
       create: {
         slug: cat.slug,
         name: cat.name,
@@ -770,29 +1190,7 @@ export async function seedDatabase(prisma: PrismaClient): Promise<{
 
     const upsertedProduct = await prisma.product.upsert({
       where: { slug: prod.slug },
-      update: {
-        categoryId,
-        sku: prod.sku,
-        name: prod.name,
-        brand: 'LEMONADE',
-        shortDescription: prod.shortDescription,
-        description: prod.description,
-        thumbnailUrl: prod.thumbnailUrl,
-        price: prod.price,
-        compareAtPrice: prod.compareAtPrice,
-        ingredients: prod.ingredients,
-        benefits: prod.benefits,
-        volume: prod.volume,
-        packaging: prod.packaging,
-        usageGuide: prod.usageGuide,
-        storageGuide: prod.storageGuide,
-        origin: prod.origin,
-        hasVariants: prod.hasVariants,
-        stockQuantity: prod.hasVariants ? null : prod.stockQuantity,
-        isFeatured: prod.isFeatured,
-        isNew: prod.isNew,
-        isActive: true,
-      },
+      update: {},
       create: {
         categoryId,
         slug: prod.slug,
@@ -819,31 +1217,24 @@ export async function seedDatabase(prisma: PrismaClient): Promise<{
       },
     });
 
-    // Synchronize gallery images cleanly without duplicating rows across re-runs
-    await prisma.productImage.deleteMany({
+    const existingImagesCount = await prisma.productImage.count({
       where: { productId: upsertedProduct.id },
     });
-    await prisma.productImage.create({
-      data: {
-        productId: upsertedProduct.id,
-        imageUrl: prod.thumbnailUrl,
-        altText: `${prod.name} - Ảnh chính`,
-        sortOrder: 0,
-      },
-    });
+    if (existingImagesCount === 0) {
+      await prisma.productImage.create({
+        data: {
+          productId: upsertedProduct.id,
+          imageUrl: prod.thumbnailUrl,
+          altText: `${prod.name} - Ảnh chính`,
+          sortOrder: 0,
+        },
+      });
+    }
 
     for (const variant of prod.variants) {
       await prisma.productVariant.upsert({
         where: { sku: variant.sku },
-        update: {
-          productId: upsertedProduct.id,
-          name: variant.name,
-          colorHex: variant.colorHex ?? null,
-          imageUrl: variant.imageUrl ?? null,
-          priceOverride: variant.priceOverride ?? null,
-          stockQuantity: variant.stockQuantity,
-          isActive: true,
-        },
+        update: {},
         create: {
           productId: upsertedProduct.id,
           sku: variant.sku,
@@ -861,16 +1252,7 @@ export async function seedDatabase(prisma: PrismaClient): Promise<{
   for (const post of BLOG_POSTS) {
     await prisma.blogPost.upsert({
       where: { slug: post.slug },
-      update: {
-        title: post.title,
-        categoryName: post.categoryName,
-        excerpt: post.excerpt,
-        content: post.content,
-        coverImageUrl: post.coverImageUrl,
-        isFeatured: post.isFeatured,
-        isPublished: true,
-        publishedAt: post.publishedAt,
-      },
+      update: {},
       create: {
         slug: post.slug,
         title: post.title,
@@ -885,13 +1267,284 @@ export async function seedDatabase(prisma: PrismaClient): Promise<{
     });
   }
 
-  const [categoriesCount, productsCount, blogPostsCount] = await Promise.all([
+  // Idempotent seed for Admin & Demo Customer (never overwrites existing passwords/roles/status)
+  const adminEmail = (process.env.ADMIN_SEED_EMAIL?.trim().toLowerCase() || 'admin-demo@lemonade.local');
+  const adminRawPassword = process.env.ADMIN_SEED_PASSWORD || 'AdminDemo@2026!';
+  const existingAdmin = await prisma.user.findUnique({
+    where: { email: adminEmail },
+    select: { id: true },
+  });
+  if (!existingAdmin) {
+    const adminPasswordHash = await bcrypt.hash(adminRawPassword, 10);
+    await prisma.user.upsert({
+      where: { email: adminEmail },
+      update: {},
+      create: {
+        email: adminEmail,
+        passwordHash: adminPasswordHash,
+        fullName: 'LEMONADE Admin',
+        role: 'ADMIN',
+        tokenVersion: 1,
+        isActive: true,
+      },
+    });
+  }
+
+  const demoCustomerEmail = 'customer-demo@lemonade.local';
+  const existingCustomer = await prisma.user.findUnique({
+    where: { email: demoCustomerEmail },
+    select: { id: true },
+  });
+  if (!existingCustomer) {
+    const customerPasswordHash = await bcrypt.hash('CustomerDemo@2026!', 10);
+    await prisma.user.upsert({
+      where: { email: demoCustomerEmail },
+      update: {},
+      create: {
+        email: demoCustomerEmail,
+        passwordHash: customerPasswordHash,
+        fullName: 'Nguyễn Minh Thư',
+        phoneNormalized: '0912345678',
+        role: 'CUSTOMER',
+        tokenVersion: 1,
+        isActive: true,
+      },
+    });
+  }
+
+  const now = new Date();
+  const nextYear = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000);
+  const SAMPLE_COUPONS = [
+    {
+      code: 'WELCOME10',
+      name: 'Ưu đãi Chào Thành Viên Mới 10%',
+      description: 'Giảm 10% (tối đa 60.000đ) cho đơn hàng đầu tiên từ 200.000đ dành cho thành viên mới.',
+      discountType: 'PERCENT' as const,
+      discountValue: 10,
+      maxDiscountAmount: 60000,
+      minOrderAmount: 200000,
+      usageLimit: 500,
+      perUserLimit: 1,
+      isPublic: true,
+      memberOnly: true,
+      firstOrderOnly: true,
+      isActive: true,
+    },
+    {
+      code: 'GLOW50K',
+      name: 'Giảm 50.000đ Mùa Nắng Đẹp',
+      description: 'Giảm trực tiếp 50.000đ cho mọi đơn hàng từ 350.000đ (áp dụng cả Khách vãng lai & Thành viên).',
+      discountType: 'FIXED' as const,
+      discountValue: 50000,
+      maxDiscountAmount: null,
+      minOrderAmount: 350000,
+      usageLimit: 500,
+      perUserLimit: 3,
+      isPublic: true,
+      memberOnly: false,
+      firstOrderOnly: false,
+      isActive: true,
+    },
+    {
+      code: 'FREESHIP30',
+      name: 'Hỗ Trợ Phí Vận Chuyển 30.000đ',
+      description: 'Miễn phí vận chuyển lên đến 30.000đ cho đơn hàng từ 150.000đ trở lên.',
+      discountType: 'SHIPPING' as const,
+      discountValue: 30000,
+      maxDiscountAmount: null,
+      minOrderAmount: 150000,
+      usageLimit: 500,
+      perUserLimit: 5,
+      isPublic: true,
+      memberOnly: false,
+      firstOrderOnly: false,
+      isActive: true,
+    },
+    {
+      code: 'LEMONVIP15',
+      name: 'Đặc Quyền Thành Viên 15%',
+      description: 'Giảm 15% (tối đa 90.000đ) cho thành viên đăng nhập với đơn từ 500.000đ.',
+      discountType: 'PERCENT' as const,
+      discountValue: 15,
+      maxDiscountAmount: 90000,
+      minOrderAmount: 500000,
+      usageLimit: 300,
+      perUserLimit: 2,
+      isPublic: true,
+      memberOnly: true,
+      firstOrderOnly: false,
+      isActive: true,
+    },
+  ];
+
+  for (const coupon of SAMPLE_COUPONS) {
+    await prisma.coupon.upsert({
+      where: { code: coupon.code },
+      update: {},
+      create: {
+        ...coupon,
+        startsAt: new Date(now.getTime() - 24 * 60 * 60 * 1000),
+        expiresAt: nextYear,
+      },
+    });
+  }
+
+  // Idempotent complementary product recommendation pairs (BR-REC-01..12)
+  const REC_PAIRS: Array<[string, string[]]> = [
+    ['son-kem-li-peach-butter-matte', ['ma-hong-kem-peach-souffle', 'dau-tay-trang-mat-moi-hai-lop-dual-phase']],
+    ['phan-nuoc-lemonade-matte-glow-cushion', ['mut-tan-nen-giot-nuoc-mem-min', 'xit-khoa-nen-cap-am-butter-dew-mist']],
+    ['mascara-giu-nep-mi-curl-fix', ['kep-bam-mi-cong-tu-nhien-champagne', 'dau-tay-trang-mat-moi-hai-lop-dual-phase']],
+    ['kem-chong-nang-nang-tong-peach-spf50', ['kem-lot-min-lo-chan-long-pore-blur', 'nuoc-tay-trang-diu-nhe-micellar-peach']],
+  ];
+
+  for (const [srcSlug, targetSlugs] of REC_PAIRS) {
+    const srcProd = await prisma.product.findUnique({ where: { slug: srcSlug }, select: { id: true } });
+    if (!srcProd) continue;
+    const targets = await prisma.product.findMany({
+      where: { slug: { in: targetSlugs } },
+      select: { id: true, slug: true },
+    });
+    const targetBySlug = new Map(targets.map((t) => [t.slug, t.id]));
+    for (let idx = 0; idx < targetSlugs.length; idx += 1) {
+      const tSlug = targetSlugs[idx];
+      if (!tSlug) continue;
+      const targetId = targetBySlug.get(tSlug);
+      if (!targetId || targetId === srcProd.id) continue;
+      await prisma.productRecommendation.upsert({
+        where: {
+          productId_recommendedProductId: {
+            productId: srcProd.id,
+            recommendedProductId: targetId,
+          },
+        },
+        update: {},
+        create: {
+          productId: srcProd.id,
+          recommendedProductId: targetId,
+          recommendationType: 'COMPLEMENTARY',
+          sortOrder: idx + 1,
+          isActive: true,
+        },
+      });
+    }
+  }
+
+  // Idempotent seed for 8 Hybrid Chat FAQ topics & 4 Admin Quick Replies (V4.1 LEMONADE. Care)
+  const SEED_FAQS = [
+    {
+      topicKey: 'product-advice',
+      question: 'Tư vấn lựa chọn sản phẩm phù hợp',
+      answer:
+        'Nếu bạn mới bắt đầu trang điểm tự nhiên hằng ngày, có thể thử Phấn Nước Cushion, Má Hồng Kem Đào và Son Kem Lì Peach Butter. Mời bạn khám phá danh mục sản phẩm để chọn tông màu phù hợp.',
+      suggestedRoute: '/products',
+      sortOrder: 1,
+    },
+    {
+      topicKey: 'how-to-order',
+      question: 'Hướng dẫn mua hàng không cần đăng ký',
+      answer:
+        'Bạn có thể thêm sản phẩm vào giỏ hoặc bấm "Mua ngay" và đặt hàng trực tiếp bằng Họ tên, SĐT và địa chỉ nhận hàng (hỗ trợ cả Khách vãng lai và Thành viên).',
+      suggestedRoute: '/cart',
+      sortOrder: 2,
+    },
+    {
+      topicKey: 'promotions',
+      question: 'Chương trình ưu đãi & Voucher hiện có',
+      answer:
+        'LEMONADE. hiện có các mã ưu đãi như GLOW50K, FREESHIP30 và WELCOME10 (dành cho thành viên mới). Mỗi đơn hàng áp dụng tối đa 01 mã tại Giỏ hàng hoặc Thanh toán.',
+      suggestedRoute: '/promotions',
+      sortOrder: 3,
+    },
+    {
+      topicKey: 'payment-methods',
+      question: 'Phương thức thanh toán (COD & QR Sandbox)',
+      answer:
+        'Website hỗ trợ Thanh toán khi nhận hàng (COD) và Chuyển khoản QR Sandbox (môi trường thử nghiệm học tập — không thu tiền thật, thời gian giữ kho 15 phút).',
+      suggestedRoute: '/policies/payment',
+      sortOrder: 4,
+    },
+    {
+      topicKey: 'shipping-policy',
+      question: 'Phí vận chuyển & Chính sách giao hàng',
+      answer:
+        'Phí giao hàng tiêu chuẩn là 30.000đ trên toàn quốc và tự động Miễn phí vận chuyển (0đ) cho đơn từ 500.000đ trở lên.',
+      suggestedRoute: '/policies/shipping',
+      sortOrder: 5,
+    },
+    {
+      topicKey: 'return-policy',
+      question: 'Chính sách đổi trả sản phẩm',
+      answer:
+        'Khách hàng có thể kiểm tra sản phẩm khi nhận và yêu cầu đổi trả khi có lỗi bao bì, sai sản phẩm hoặc hư hỏng trong quá trình vận chuyển theo chính sách của LEMONADE.',
+      suggestedRoute: '/policies/return',
+      sortOrder: 6,
+    },
+    {
+      topicKey: 'track-order',
+      question: 'Hướng dẫn tra cứu tiến trình đơn hàng',
+      answer:
+        'Bạn có thể nhập Mã đơn hàng (VD: LMN-...) hoặc Số điện thoại đặt hàng tại trang Tra cứu đơn hàng để xem tiến trình xử lý chi tiết.',
+      suggestedRoute: '/track-order',
+      sortOrder: 7,
+    },
+    {
+      topicKey: 'live-support',
+      question: 'Gặp nhân viên hỗ trợ trực tiếp',
+      answer:
+        'Vui lòng chuyển sang tab "Chat với nhân viên" và gửi câu hỏi của bạn. Đội ngũ hỗ trợ LEMONADE. Care sẽ phản hồi ngay trong ca trực.',
+      suggestedRoute: '/contact',
+      sortOrder: 8,
+    },
+  ];
+
+  for (const faq of SEED_FAQS) {
+    await prisma.fAQItem.upsert({
+      where: { topicKey: faq.topicKey },
+      update: {},
+      create: { ...faq, isActive: true },
+    });
+  }
+
+  const existingQuickReplies = await prisma.quickReply.count();
+  if (existingQuickReplies === 0) {
+    await prisma.quickReply.createMany({
+      data: [
+        {
+          title: 'Chào hỏi & Tiếp nhận',
+          content:
+            'Chào bạn! LEMONADE. Care đã tiếp nhận yêu cầu hỗ trợ của bạn. Bạn vui lòng cho mình biết mã đơn hàng hoặc sản phẩm đang quan tâm để mình hỗ trợ nhanh nhé.',
+          sortOrder: 1,
+        },
+        {
+          title: 'Hướng dẫn tra cứu đơn',
+          content:
+            'Bạn có thể theo dõi tiến trình xử lý đơn hàng mọi lúc tại /track-order bằng Mã đơn hàng và Số điện thoại đã đặt.',
+          sortOrder: 2,
+        },
+        {
+          title: 'Thông tin phí ship & Voucher',
+          content:
+            'Phí ship tiêu chuẩn là 30.000đ và miễn phí ship cho đơn từ 500.000đ. Bạn cũng có thể lấy mã ưu đãi tại /promotions.',
+          sortOrder: 3,
+        },
+        {
+          title: 'Lưu ý thanh toán Sandbox',
+          content:
+            'Cổng thanh toán QR trên website là môi trường thử nghiệm Sandbox (không trừ tiền thật). Nếu phiên 15 phút hết hạn, bạn có thể bấm Thử thanh toán lại trên trang đơn hàng.',
+          sortOrder: 4,
+        },
+      ],
+    });
+  }
+
+  const [categoriesCount, productsCount, blogPostsCount, usersCount] = await Promise.all([
     prisma.category.count(),
     prisma.product.count(),
     prisma.blogPost.count(),
+    prisma.user.count(),
   ]);
 
-  return { categoriesCount, productsCount, blogPostsCount };
+  return { categoriesCount, productsCount, blogPostsCount, usersCount };
 }
 
 async function main(): Promise<void> {
@@ -899,7 +1552,7 @@ async function main(): Promise<void> {
   try {
     const counts = await seedDatabase(prisma);
     console.log(
-      `[seed] Seeded successfully: ${counts.categoriesCount} categories, ${counts.productsCount} products, ${counts.blogPostsCount} blog posts.`,
+      `[seed] Seeded successfully: ${counts.categoriesCount} categories, ${counts.productsCount} products, ${counts.blogPostsCount} blog posts, ${counts.usersCount} users.`,
     );
   } finally {
     await prisma.$disconnect();

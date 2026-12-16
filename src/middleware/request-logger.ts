@@ -4,6 +4,7 @@ const REDACTED = '[REDACTED]';
 
 const SENSITIVE_HEADER_KEYS = new Set([
   'x-order-token',
+  'x-chat-token',
   'x-simulator-key',
   'x-cron-secret',
   'authorization',
@@ -11,14 +12,29 @@ const SENSITIVE_HEADER_KEYS = new Set([
 ]);
 
 const SENSITIVE_BODY_KEYS = new Set([
+  'customername',
+  'fullname',
+  'recipientname',
   'customerphone',
+  'recipientphone',
   'phone',
   'customeremail',
   'email',
   'addressdetail',
   'orderaccesstoken',
   'accesstokenhash',
+  'guestchattoken',
+  'guesttokenhash',
   'contactinfo',
+  'password',
+  'currentpassword',
+  'newpassword',
+  'confirmpassword',
+  'confirmnewpassword',
+  'x-chat-token',
+  'x-order-token',
+  'authorization',
+  'x-simulator-key',
 ]);
 
 export function redactHeaders(
@@ -74,8 +90,10 @@ export function requestLogger(req: Request, res: Response, next: NextFunction): 
       headers: redactHeaders({
         'user-agent': req.header('user-agent'),
         'x-order-token': req.header('x-order-token'),
+        'x-chat-token': req.header('x-chat-token'),
         'x-simulator-key': req.header('x-simulator-key'),
         'x-cron-secret': req.header('x-cron-secret'),
+        authorization: req.header('authorization'),
       }),
       body: req.method !== 'GET' ? redactSensitiveData(req.body) : undefined,
     };

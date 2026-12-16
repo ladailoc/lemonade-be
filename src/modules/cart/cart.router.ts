@@ -3,9 +3,11 @@ import { z } from 'zod';
 import { prisma } from '../../config/prisma';
 import { SITE_CONFIG } from '../../config/site-config';
 import { AppError } from '../../middleware/error-handler';
+import { optionalAuth } from '../../middleware/jwt-auth';
 import { validateBody } from '../../middleware/validate';
 import { mergeOrderLineItems } from '../orders/line-items';
-import { computeOrderPricing } from '../orders/pricing';
+import { computeOrderPricing, computeShippingFee } from '../orders/pricing';
+import { getDbNow } from '../payments/payment-expiration.service';
 
 export const cartRouter = Router();
 
@@ -28,7 +30,13 @@ const CartValidateBodySchema = z
       .array(CartValidateItemSchema)
       .min(1, 'Giỏ hàng không được trống.')
       .max(SITE_CONFIG.limits.maxOrderItems),
+    couponCode: z
+      .union([z.string().trim().min(1).max(40), z.literal('')])
+      .nullable()
+      .optional()
+      .transform((val) => (val === '' || val === null ? undefined : val)),
     expectedShippingFee: z.number().int().min(0).optional(),
+    expectedTotalAmount: z.number().int().min(0).optional(),
   })
   .strict();
 
@@ -40,7 +48,7 @@ type CartLineStatus =
   | 'INACTIVE'
   | 'INVALID_VARIANT';
 
-cartRouter.post('/validate', validateBody(CartValidateBodySchema), async (req, res) => {
+cartRouter.post('/validate', optionalAuth, validateBody(CartValidateBodySchema), async (req, res) => {
   const body = req.body as z.infer<typeof CartValidateBodySchema>;
   const merged = mergeOrderLineItems(body.items);
 
@@ -252,13 +260,99 @@ cartRouter.post('/validate', validateBody(CartValidateBodySchema), async (req, r
     }
   }
 
+  const rawSubtotal = pricedLines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0);
+
+  let appliedCoupon: {
+    code: string;
+    name: string;
+    discountType: 'PERCENT' | 'FIXED' | 'SHIPPING';
+    discountValue: number;
+    maxDiscountAmount: number | null;
+  } | null = null;
+  let couponStatus: {
+    code: string;
+    name?: string;
+    discountType?: 'PERCENT' | 'FIXED' | 'SHIPPING';
+    valid: boolean;
+    reason: string | null;
+  } | null = null;
+
+  if (body.couponCode && pricedLines.length > 0) {
+    const normalizedCode = body.couponCode.trim().toUpperCase();
+    const dbNow = await getDbNow(prisma);
+    const coupon = await prisma.coupon.findUnique({ where: { code: normalizedCode } });
+
+    let invalidReason: string | null = null;
+    if (!coupon) {
+      invalidReason = 'Mã giảm giá không tồn tại.';
+    } else if (!coupon.isActive) {
+      invalidReason = 'Mã giảm giá hiện đã ngừng áp dụng.';
+    } else if (dbNow < coupon.startsAt || dbNow > coupon.expiresAt) {
+      invalidReason = 'Mã giảm giá đã hết hạn hoặc chưa đến thời gian áp dụng.';
+    } else if (coupon.usedCount >= coupon.usageLimit) {
+      invalidReason = 'Mã giảm giá đã hết lượt sử dụng.';
+    } else if ((coupon.memberOnly || coupon.firstOrderOnly) && !req.user) {
+      invalidReason = 'Mã giảm giá này chỉ dành cho thành viên đã đăng nhập.';
+    } else if (rawSubtotal < coupon.minOrderAmount) {
+      invalidReason = `Đơn hàng tối thiểu ${coupon.minOrderAmount.toLocaleString('vi-VN')}đ để áp dụng mã này.`;
+    } else if (coupon.discountType === 'SHIPPING' && computeShippingFee(rawSubtotal) === 0) {
+      invalidReason = 'Đơn hàng đã đạt mức miễn phí vận chuyển nên không cần áp dụng mã miễn phí ship.';
+    } else if (req.user) {
+      const userRedemptions = await prisma.couponRedemption.count({
+        where: {
+          couponId: coupon.id,
+          userId: req.user.id,
+          status: { in: ['RESERVED', 'REDEEMED'] },
+        },
+      });
+      if (userRedemptions >= coupon.perUserLimit) {
+        invalidReason = 'Bạn đã sử dụng hết lượt cho mã giảm giá này.';
+      } else if (coupon.firstOrderOnly) {
+        const priorOrders = await prisma.order.count({
+          where: { userId: req.user.id, orderStatus: { not: 'CANCELLED' } },
+        });
+        if (priorOrders > 0) {
+          invalidReason = 'Mã giảm giá này chỉ áp dụng cho đơn hàng đầu tiên.';
+        }
+      }
+    }
+
+    if (invalidReason || !coupon) {
+      couponStatus = {
+        code: normalizedCode,
+        valid: false,
+        reason: invalidReason ?? 'Mã giảm giá không hợp lệ.',
+      };
+      warnings.push(couponStatus.reason ?? 'Mã giảm giá không hợp lệ.');
+    } else {
+      appliedCoupon = {
+        code: coupon.code,
+        name: coupon.name,
+        discountType: coupon.discountType,
+        discountValue: coupon.discountValue,
+        maxDiscountAmount: coupon.maxDiscountAmount,
+      };
+      couponStatus = {
+        code: coupon.code,
+        name: coupon.name,
+        discountType: coupon.discountType,
+        valid: true,
+        reason: null,
+      };
+    }
+  }
+
   const pricing =
     pricedLines.length > 0
-      ? computeOrderPricing(pricedLines)
+      ? computeOrderPricing(pricedLines, appliedCoupon)
       : {
           subtotal: 0,
-          discountAmount: 0,
+          productDiscountAmount: 0,
+          baseShippingFee: SITE_CONFIG.shippingFee,
+          shippingDiscountAmount: 0,
+          finalShippingFee: SITE_CONFIG.shippingFee,
           shippingFee: SITE_CONFIG.shippingFee,
+          discountAmount: 0,
           freeShipThreshold: SITE_CONFIG.freeShipThreshold,
           totalAmount: SITE_CONFIG.shippingFee,
         };
@@ -270,13 +364,23 @@ cartRouter.post('/validate', validateBody(CartValidateBodySchema), async (req, r
     warnings.push('Phí vận chuyển đã thay đổi theo giá trị đơn hàng hiện tại.');
   }
 
-  const hasChanges = anyPriceChanged || !allLinesBuyable || shippingChanged;
+  const totalChanged =
+    body.expectedTotalAmount !== undefined &&
+    body.expectedTotalAmount !== pricing.totalAmount;
+
+  const hasChanges =
+    anyPriceChanged ||
+    !allLinesBuyable ||
+    shippingChanged ||
+    totalChanged ||
+    Boolean(couponStatus && !couponStatus.valid);
 
   res.status(200).json({
     valid: allLinesBuyable,
     hasChanges,
     items: validatedItems,
     pricing,
+    coupon: couponStatus,
     warnings,
   });
 });

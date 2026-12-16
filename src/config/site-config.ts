@@ -49,6 +49,7 @@ export const SITE_CONFIG = {
     maxOrderItems: 30,
     maxOrderAmount: 100_000_000,
     maxPageSize: 48,
+    maxUserAddresses: 10,
   },
   payment: {
     attemptExpiryMinutes: 15,
@@ -81,6 +82,7 @@ export function getPublicSiteConfig() {
       maxOrderItems: SITE_CONFIG.limits.maxOrderItems,
       maxOrderAmount: SITE_CONFIG.limits.maxOrderAmount,
       maxPageSize: SITE_CONFIG.limits.maxPageSize,
+      maxUserAddresses: SITE_CONFIG.limits.maxUserAddresses,
     },
     payment: {
       paymentMode: env.PAYMENT_MODE,

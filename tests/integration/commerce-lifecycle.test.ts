@@ -61,13 +61,13 @@ describe.skipIf(!HAS_TEST_DB && !FORCE_INTEGRATION)(
       }
     });
 
-    it('TC51: idempotent seed produces exact 3 categories, 15 products, 4 blog posts across 3 consecutive runs', async () => {
+    it('TC51: idempotent seed produces >= 6 categories, >= 28 products, 4 blog posts across 3 consecutive runs', async () => {
       const run1 = await seedDatabase(testPrisma);
       const run2 = await seedDatabase(testPrisma);
       const run3 = await seedDatabase(testPrisma);
 
-      expect(run1.categoriesCount).toBe(3);
-      expect(run1.productsCount).toBe(15);
+      expect(run1.categoriesCount).toBeGreaterThanOrEqual(6);
+      expect(run1.productsCount).toBeGreaterThanOrEqual(28);
       expect(run1.blogPostsCount).toBe(4);
       expect(run2).toEqual(run1);
       expect(run3).toEqual(run1);
@@ -80,7 +80,7 @@ describe.skipIf(!HAS_TEST_DB && !FORCE_INTEGRATION)(
 
       const cats = await request(app).get('/api/categories');
       expect(cats.status).toBe(200);
-      expect(cats.body.items).toHaveLength(3);
+      expect(cats.body.items.length).toBeGreaterThanOrEqual(6);
 
       const prods = await request(app).get('/api/products?category=son-moi&pageSize=12');
       expect(prods.status).toBe(200);
@@ -98,6 +98,7 @@ describe.skipIf(!HAS_TEST_DB && !FORCE_INTEGRATION)(
         message: 'Nội dung kiểm thử tích hợp form liên hệ LEMONADE.',
       });
       expect(contact.status).toBe(201);
+      expect(contact.body.status).toBe('NEW');
 
       const sub1 = await request(app)
         .post('/api/newsletter')

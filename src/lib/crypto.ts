@@ -45,3 +45,7 @@ export function generateOrderCode(now: Date = new Date()): string {
 export function generatePaymentCode(now: Date = new Date()): string {
   return `PAY-${formatDateYmd(now)}-${randomCodeSuffix(6)}`;
 }
+
+export function generateConversationCode(now: Date = new Date()): string {
+  return `CHAT-${formatDateYmd(now)}-${randomCodeSuffix(6)}`;
+}

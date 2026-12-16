@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { getEnv } from '../config/env';
 import { sha256Hex, timingSafeEqualSecret } from '../lib/crypto';
 import { AppError } from './error-handler';
+import { tryAttachAuthUser } from './jwt-auth';
 
 const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -29,6 +30,37 @@ export function requireOrderToken(req: Request, res: Response, next: NextFunctio
     res.locals.orderTokenHash = sha256Hex(token);
     next();
   });
+}
+
+export async function requireOrderAccess(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  if (req.query.token !== undefined) {
+    throw new AppError(
+      401,
+      'TOKEN_IN_QUERY_FORBIDDEN',
+      'Không được phép truyền token qua URL. Vui lòng sử dụng header X-Order-Token.',
+    );
+  }
+
+  await tryAttachAuthUser(req);
+
+  const token = req.header('X-Order-Token')?.trim();
+  if (token) {
+    res.locals.orderTokenHash = sha256Hex(token);
+  }
+
+  if (!req.user && !res.locals.orderTokenHash) {
+    throw new AppError(
+      401,
+      'MISSING_ORDER_TOKEN',
+      'Thiếu mã xác thực đơn hàng (X-Order-Token).',
+    );
+  }
+
+  next();
 }
 
 export function requireIdempotencyKey(req: Request, res: Response, next: NextFunction): void {

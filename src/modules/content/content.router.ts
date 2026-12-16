@@ -120,12 +120,14 @@ contentRouter.post(
         contactInfo: body.contactInfo,
         subject: body.subject,
         message: body.message,
+        status: 'NEW',
       },
-      select: { id: true },
+      select: { id: true, status: true },
     });
 
     res.status(201).json({
       id: created.id,
+      status: created.status,
       message: 'Cảm ơn bạn đã liên hệ LEMONADE. Chúng tôi sẽ phản hồi sớm nhất.',
     });
   },

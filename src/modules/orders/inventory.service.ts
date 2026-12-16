@@ -213,8 +213,8 @@ export async function deductStockForLines(
 }
 
 /**
- * Atomically transitions InventoryReservation rows matching `fromStatuses` -> `nextStatus`
- * and restores product/variant stock strictly once per released row (BR-INV-06).
+ * Atomically locks & transitions InventoryReservation rows matching `fromStatuses` -> `nextStatus`,
+ * locks products/product_variants in ascending UUID order, and restores stock strictly once (BR-INV-06).
  */
 export async function releaseOrderReservationsOnce(
   tx: Prisma.TransactionClient,
@@ -222,34 +222,98 @@ export async function releaseOrderReservationsOnce(
   nextStatus: 'EXPIRED' | 'RELEASED',
   fromStatuses: InventoryReservationStatus[],
   now: Date,
+  options?: {
+    onlyExpiredBefore?: Date;
+    onBeforeRestoreStock?: () => Promise<void>;
+  },
 ): Promise<number> {
   const statusStrings = fromStatuses as string[];
 
-  const releasedRows = await tx.$queryRaw<ReleasedReservationRow[]>`
+  const lockedReservations = options?.onlyExpiredBefore
+    ? await tx.$queryRaw<ReleasedReservationRow[]>`
+        SELECT id, product_id, variant_id, quantity
+        FROM inventory_reservations
+        WHERE order_id = ${orderId}::uuid
+          AND status = ANY(${statusStrings}::"InventoryReservationStatus"[])
+          AND expires_at IS NOT NULL
+          AND expires_at < ${options.onlyExpiredBefore}
+        ORDER BY id ASC
+        FOR UPDATE
+      `
+    : await tx.$queryRaw<ReleasedReservationRow[]>`
+        SELECT id, product_id, variant_id, quantity
+        FROM inventory_reservations
+        WHERE order_id = ${orderId}::uuid
+          AND status = ANY(${statusStrings}::"InventoryReservationStatus"[])
+        ORDER BY id ASC
+        FOR UPDATE
+      `;
+
+  if (lockedReservations.length === 0) {
+    return 0;
+  }
+
+  const reservationIds = lockedReservations.map((r) => r.id);
+
+  await tx.$executeRaw`
     UPDATE inventory_reservations
     SET status = ${nextStatus}::"InventoryReservationStatus",
         released_at = ${now},
         updated_at = ${now}
-    WHERE order_id = ${orderId}::uuid
-      AND status = ANY(${statusStrings}::"InventoryReservationStatus"[])
-    RETURNING id, product_id, variant_id, quantity
+    WHERE id = ANY(${reservationIds}::uuid[])
   `;
 
-  for (const row of releasedRows) {
+  if (options?.onBeforeRestoreStock) {
+    await options.onBeforeRestoreStock();
+  }
+
+  const productIncrements = new Map<string, number>();
+  const variantIncrements = new Map<string, number>();
+
+  for (const row of lockedReservations) {
     if (row.variant_id) {
-      await tx.productVariant.update({
-        where: { id: row.variant_id },
-        data: { stockQuantity: { increment: row.quantity } },
-      });
+      variantIncrements.set(row.variant_id, (variantIncrements.get(row.variant_id) ?? 0) + row.quantity);
     } else {
+      productIncrements.set(row.product_id, (productIncrements.get(row.product_id) ?? 0) + row.quantity);
+    }
+  }
+
+  const productIds = Array.from(productIncrements.keys()).sort((a, b) => a.localeCompare(b));
+  const variantIds = Array.from(variantIncrements.keys()).sort((a, b) => a.localeCompare(b));
+
+  if (productIds.length > 0) {
+    await tx.$queryRaw`
+      SELECT id FROM products
+      WHERE id = ANY(${productIds}::uuid[])
+      ORDER BY id ASC
+      FOR UPDATE
+    `;
+    for (const productId of productIds) {
+      const qty = productIncrements.get(productId) ?? 0;
       await tx.product.update({
-        where: { id: row.product_id },
-        data: { stockQuantity: { increment: row.quantity } },
+        where: { id: productId },
+        data: { stockQuantity: { increment: qty } },
       });
     }
   }
 
-  return releasedRows.length;
+  if (variantIds.length > 0) {
+    await tx.$queryRaw`
+      SELECT id FROM product_variants
+      WHERE id = ANY(${variantIds}::uuid[])
+      ORDER BY id ASC
+      FOR UPDATE
+    `;
+    for (const variantId of variantIds) {
+      const qty = variantIncrements.get(variantId) ?? 0;
+      await tx.productVariant.update({
+        where: { id: variantId },
+        data: { stockQuantity: { increment: qty } },
+      });
+    }
+  }
+
+  return lockedReservations.length;
 }
 
 export async function commitOrderHeldReservations(

@@ -5,12 +5,14 @@ import { SITE_CONFIG } from '../../config/site-config';
 import {
   rejectTokenInQuery,
   requireIdempotencyKey,
-  requireOrderToken,
+  requireOrderAccess,
   setNoStoreHeaders,
 } from '../../middleware/auth-tokens';
+import { optionalAuth } from '../../middleware/jwt-auth';
 import { createOrderLimiter, trackOrderLimiter } from '../../middleware/rate-limit';
 import { validateBody } from '../../middleware/validate';
 import { cancelOrderByCustomer } from './order-status.service';
+import { previewOrderReorder } from './reorder.service';
 import {
   createOrder,
   getOrderDetails,
@@ -55,8 +57,15 @@ const CreateOrderBodySchema = z
       .array(CreateOrderItemSchema)
       .min(1, 'Đơn hàng phải có ít nhất 1 sản phẩm.')
       .max(SITE_CONFIG.limits.maxOrderItems),
-    agreedSubtotal: z.number().int().positive().optional(),
-    agreedTotal: z.number().int().positive().optional(),
+    couponCode: z
+      .union([z.string().trim().min(1).max(40), z.literal('')])
+      .nullable()
+      .optional()
+      .transform((val) => (val === '' ? null : val)),
+    saveAddress: z.boolean().optional(),
+    addressLabel: z.string().trim().min(1).max(40).optional(),
+    agreedSubtotal: z.number().int().min(0).optional(),
+    agreedTotal: z.number().int().min(0).optional(),
   })
   .strict();
 
@@ -96,6 +105,7 @@ ordersRouter.post(
   '/',
   createOrderLimiter,
   requireIdempotencyKey,
+  optionalAuth,
   validateBody(CreateOrderBodySchema),
   async (req, res) => {
     const idempotencyKey = res.locals.idempotencyKey as string;
@@ -104,6 +114,7 @@ ordersRouter.post(
     const result = await createOrder(prisma, {
       idempotencyKey,
       input,
+      userId: req.user?.id ?? null,
     });
 
     res.status(result.statusCode).json(result.body);
@@ -142,25 +153,30 @@ ordersRouter.post(
   },
 );
 
-ordersRouter.get('/:orderCode', requireOrderToken, async (req, res) => {
-  const tokenHash = res.locals.orderTokenHash as string;
+ordersRouter.get('/:orderCode', requireOrderAccess, async (req, res) => {
+  const tokenHash = res.locals.orderTokenHash as string | undefined;
   const orderCode = req.params.orderCode ?? '';
-  const result = await getOrderDetails(prisma, { orderCode, tokenHash });
+  const result = await getOrderDetails(prisma, {
+    orderCode,
+    tokenHash,
+    userId: req.user?.id,
+  });
   res.status(200).json(result);
 });
 
 ordersRouter.post(
   '/:orderCode/cancel',
-  requireOrderToken,
+  requireOrderAccess,
   validateBody(CancelOrderBodySchema),
   async (req, res) => {
-    const tokenHash = res.locals.orderTokenHash as string;
+    const tokenHash = res.locals.orderTokenHash as string | undefined;
     const orderCode = req.params.orderCode ?? '';
     const body = (req.body as z.infer<typeof CancelOrderBodySchema>) ?? {};
 
     const result = await cancelOrderByCustomer(prisma, {
       orderCode,
       tokenHash,
+      userId: req.user?.id,
       reason: body?.reason,
     });
 
@@ -168,9 +184,24 @@ ordersRouter.post(
   },
 );
 
-ordersRouter.post('/:orderCode/payments/retry', requireOrderToken, async (req, res) => {
-  const tokenHash = res.locals.orderTokenHash as string;
+ordersRouter.post('/:orderCode/payments/retry', requireOrderAccess, async (req, res) => {
+  const tokenHash = res.locals.orderTokenHash as string | undefined;
   const orderCode = req.params.orderCode ?? '';
-  const result = await retryOrderPayment(prisma, { orderCode, tokenHash });
+  const result = await retryOrderPayment(prisma, {
+    orderCode,
+    tokenHash,
+    userId: req.user?.id,
+  });
   res.status(201).json(result);
+});
+
+ordersRouter.post('/:orderCode/reorder-preview', requireOrderAccess, async (req, res) => {
+  const tokenHash = res.locals.orderTokenHash as string | undefined;
+  const orderCode = req.params.orderCode ?? '';
+  const result = await previewOrderReorder(prisma, {
+    orderCode,
+    tokenHash,
+    userId: req.user?.id,
+  });
+  res.status(200).json(result);
 });

@@ -3,6 +3,8 @@ import type { MergedOrderLine } from './line-items';
 
 export interface CanonicalOrderPayload {
   mode: 'cart' | 'buy-now';
+  userId?: string | null;
+  couponCode?: string | null;
   customerName: string;
   customerPhoneNormalized: string;
   customerEmail: string | null;
@@ -30,6 +32,8 @@ export function buildOrderRequestHash(payload: CanonicalOrderPayload): string {
 
   const canonical = {
     mode: payload.mode,
+    userId: payload.userId ?? null,
+    couponCode: payload.couponCode ? payload.couponCode.trim().toUpperCase() : null,
     customerName: payload.customerName.trim(),
     customerPhoneNormalized: payload.customerPhoneNormalized,
     customerEmail: payload.customerEmail ? payload.customerEmail.trim().toLowerCase() : null,
